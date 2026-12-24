@@ -550,7 +550,7 @@
   /* ===== Game 2: Hfam bay qua 10 cột Nyan rồi về đích (ảnh Nyan) =====
      Cột 10 nhảy lên xuống cho khó. Mẹo: đang ở trong khe cột 1 mà bay thẳng lên cột trên là chui đường tắt về đích. */
   const flyCv = $("flyCv"), fg = setupCanvas(flyCv);
-  const FLY_GOAL = 10, PW = 70, GAP = 185, SPACING = 215, SPEED = 2.2, GRAV = .3, FLAP = -6.4, R = 22, BX = 90;
+  const FLY_GOAL = 10, PW = 70, GAP = 185, LAST_GAP = 185, NOTCH = 8, NOTCH_H = 30, SPACING = 215, SPEED = 2.2, GRAV = .3, FLAP = -6.4, R = 22, BX = 90;
   const imgGoal = new Image(); imgGoal.src = "cards/8.jpg";
   let fly = null, flyRaf = 0, flyLast = 0;
   function startFly() {
@@ -561,7 +561,8 @@
   function stopFly() { cancelAnimationFrame(flyRaf); flyRaf = 0; }
   function addPipe(x) {
     fly.made++;
-    fly.pipes.push({ x, n: fly.made, gy: rand(90 + GAP / 2, H - 70 - GAP / 2), base: H / 2, passed: false });
+    const gap = fly.made === FLY_GOAL ? LAST_GAP : GAP;
+    fly.pipes.push({ x, n: fly.made, gap, gy: rand(90 + gap / 2, H - 70 - gap / 2), base: H / 2, passed: false });
   }
   function flap() {
     if (!fly) return;
@@ -603,9 +604,9 @@
   function hitPipe(p) {
     const inX = BX + R * .8 > p.x && BX - R * .8 < p.x + PW;
     if (!inX) return false;
-    const top = fly.y - R * .8 < p.gy - GAP / 2, bottom = fly.y + R * .8 > p.gy + GAP / 2;
-    // Đường tắt bí mật: đã vào hẳn khe cột 1 rồi mới bay thẳng lên cột trên
-    if (top && p.n === 1 && BX >= p.x + 8) return "secret";
+    const top = fly.y - R * .8 < p.gy - p.gap / 2, bottom = fly.y + R * .8 > p.gy + p.gap / 2;
+    // Đường tắt bí mật: chui đúng cái khe nhỏ ở giữa mép dưới cột trên số 1, lệch là đâm
+    if (top && p.n === 1 && Math.abs(BX - (p.x + PW / 2)) <= NOTCH) return "secret";
     return top || bottom;
   }
   function flyLoop(now) {
@@ -652,7 +653,14 @@
     fg.fillStyle = "rgba(255,255,255,.7)";
     for (let i = 0; i < 18; i++) { const sx = (i * 97 - f.t * .4) % (W + 20); fg.beginPath(); fg.arc((sx + W + 20) % (W + 20) - 10, (i * 53) % (H - 60), 1.6, 0, 7); fg.fill(); }
     for (const p of f.pipes) {
-      drawPillar(p.x, 0, p.gy - GAP / 2, true); drawPillar(p.x, p.gy + GAP / 2, H - (p.gy + GAP / 2), false);
+      drawPillar(p.x, 0, p.gy - p.gap / 2, true); drawPillar(p.x, p.gy + p.gap / 2, H - (p.gy + p.gap / 2), false);
+      if (p.n === 1) {
+        // vết khe nhỏ, trông như vết nứt trên ảnh
+        const cx = p.x + PW / 2, by = p.gy - p.gap / 2;
+        fg.fillStyle = "rgba(30,10,25,.75)"; fg.beginPath();
+        fg.moveTo(cx - 6, by + 1); fg.lineTo(cx - 2, by - NOTCH_H); fg.lineTo(cx + 2, by - NOTCH_H); fg.lineTo(cx + 6, by + 1); fg.closePath(); fg.fill();
+        fg.lineWidth = 1.5; fg.strokeStyle = "rgba(255,255,255,.85)"; fg.stroke();
+      }
       if (p.n === FLY_GOAL) { fg.fillStyle = "#fff"; fg.font = "700 13px 'Be Vietnam Pro', sans-serif"; fg.textAlign = "center"; fg.fillText("CỘT CUỐI 😈", p.x + PW / 2, p.gy); }
     }
     if (f.goal) drawGoal(f.goal.x);
