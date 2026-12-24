@@ -554,7 +554,7 @@
   const imgGoal = new Image(); imgGoal.src = "cards/8.jpg";
   let fly = null, flyRaf = 0, flyLast = 0;
   function startFly() {
-    fly = { y: H / 2, vy: 0, pipes: [], made: 0, score: 0, state: "ready", t: 0, overAt: 0, goal: null, secret: false, warp: 0 };
+    fly = { y: H / 2, vy: 0, pipes: [], made: 0, score: 0, state: "ready", t: 0, overAt: 0, goal: null, secret: false, warp: 0, sky: 0 };
     $("flyScore").textContent = 0; flyLast = 0;
     cancelAnimationFrame(flyRaf); flyRaf = requestAnimationFrame(flyLoop);
   }
@@ -601,6 +601,11 @@
     fg.restore();
     fg.font = "26px serif"; fg.textAlign = "center"; fg.fillText("🏁", x + GW / 2, y - 22);
   }
+  function warpToGoal(f) {
+    // Đường tắt: xoá hết cột, đích hiện ra ngay trước mặt
+    f.secret = true; f.pipes = []; f.goal = { x: W + 10 }; f.y = H / 2; f.vy = FLAP / 2; f.warp = 70;
+    confetti(40);
+  }
   function hitPipe(p) {
     const inX = BX + R * .8 > p.x && BX - R * .8 < p.x + PW;
     if (!inX) return false;
@@ -631,21 +636,20 @@
           const r = flyCv.getBoundingClientRect(); heart(r.left + BX * r.width / W, r.top + 40);
         }
         const hit = hitPipe(p);
-        if (hit === "secret") {
-          // Chui đường tắt: xoá hết cột, đích hiện ra ngay trước mặt
-          f.secret = true; f.pipes = []; f.goal = { x: W + 10 }; f.y = H / 2; f.vy = FLAP / 2; f.warp = 70;
-          confetti(40); break;
-        }
+        if (hit === "secret") { warpToGoal(f); break; }
         if (hit) { f.state = "over"; f.overAt = now; }
       }
       if (f.goal && BX + R > f.goal.x + 14) {
         f.state = "won";
         setTimeout(() => complete("fly", f.secret
-          ? "🤫 Tìm ra <b>đường tắt bí mật</b> ở cột 1, bay thẳng về đích!<br>Đối tác này lỏ thật sự 😆"
+          ? "🤫 Tìm ra <b>đường tắt bí mật</b>, bay thẳng về đích!<br>Đối tác này lỏ thật sự 😆"
           : `Hfam đã bay qua <b>${FLY_GOAL}</b> cột Nyan, cả cột nhảy nhảy, về tới đích 🏁`), 500);
       }
       if (f.y + R > H) { f.y = H - R; f.state = "over"; f.overAt = now; }
       if (f.y - R < 0) { f.y = R; f.vy = 0; }
+      // Mẹo 2: mới vào, chưa tới cột 1 mà bay sát trời khoảng nửa giây là lên thẳng đích
+      const p1 = f.pipes.find(p => p.n === 1);
+      if (!f.secret && p1 && p1.x > BX + R && f.y < R + 14) { f.sky += k; if (f.sky > 32) warpToGoal(f); }
     } else if (f.state === "ready") f.y = H / 2 + Math.sin(f.t / 12) * 8;
 
     const sky = fg.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#5a1f3d"); sky.addColorStop(1, "#f7a8c4");
