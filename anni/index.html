@@ -236,7 +236,9 @@
   .card.flip, .card.done { transform: rotateY(180deg); }
   .card .f, .card .b { position: absolute; inset: 0; border-radius: 12px; display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .card .b { background: repeating-linear-gradient(45deg, var(--rose) 0 10px, #ea6493 10px 20px); border: 3px solid #fff; font-size: 22px; }
-  .card .f { background: var(--paper); transform: rotateY(180deg); font-size: 34px; }
+  .card .f { background: var(--paper); transform: rotateY(180deg); overflow: hidden; border: 3px solid #fff; }
+  .card .f img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .card.done .f { border-color: var(--gold); }
   .card.done .f { box-shadow: inset 0 0 0 3px var(--gold); animation: okPop .5s; }
   @keyframes okPop { 50% { transform: rotateY(180deg) scale(1.15); } }
   #win { position: fixed; inset: 0; z-index: 14; display: grid; place-items: center; background: rgba(20,8,20,.6); padding: 16px; transition: opacity .4s, visibility .4s; }
@@ -282,8 +284,8 @@
       <button type="button" data-home>‹ Trang chủ</button>
       <span>Lượt: <b id="moves">0</b> · Cặp: <b id="found">0</b>/8</span>
     </div>
-    <h2>Ghép cặp báo cáo</h2>
-    <div class="g-msg" id="gmsg">Lật 2 thẻ giống nhau để duyệt từng mục báo cáo</div>
+    <h2>Ghép cặp kỉ niệm</h2>
+    <div class="g-msg" id="gmsg">Lật 2 thẻ có ảnh giống nhau để ghép cặp</div>
     <div class="board" id="board"></div>
   </div>
 </div>
@@ -437,23 +439,24 @@
 
   /* ===== Trò chơi: ghép 8 cặp mục báo cáo ===== */
   const PAIRS = [
-    ["🥶", "Mùa đông lạnh, rất cần skinship"],
-    ["⏳", "Gặp nhiều mà vẫn thấy ngắn"],
-    ["🔥", "Đã cải thiện trong 2 tuần gần đây"],
-    ["🌧️", "Bớt stress, hài hước trở lại"],
-    ["🏡", "Đã về Bát Nin thăm nhà ⭐"],
-    ["🤪", "Nyan ngày càng bựa"],
-    ["🚽", "Báo cáo đều đặn, gud 👍"],
-    ["🎄", "Noel này đi cùng nhau"]
+    ["cards/1.jpg", "Cặp đôi suy tư trong mê cung gương 🪞"],
+    ["cards/2.jpg", "Cún lè lưỡi chào đối tác 🐶"],
+    ["cards/3.jpg", "Từ bé đã mê màu vàng 💛"],
+    ["cards/4.jpg", "Ninja khăn mặt đội mũ bảo hiểm 🪖"],
+    ["cards/5.jpg", "Áo đôi đã được duyệt 👕"],
+    ["cards/6.jpg", "Biểu cảm khi bị trêu 😬"],
+    ["cards/7.jpg", "Người mẫu ôm cây chuyên nghiệp 🌳"],
+    ["cards/8.jpg", "Nụ cười chiếm spotlight 😆"]
   ];
   let first = null, lock = false, moves = 0, found = 0;
+  PAIRS.forEach(p => { new Image().src = p[0]; });
   function newGame() {
     const deck = [...PAIRS.keys(), ...PAIRS.keys()];
     for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-    $("board").innerHTML = deck.map(k => `<div class="card" data-k="${k}"><div class="b">💗</div><div class="f">${PAIRS[k][0]}</div></div>`).join("");
+    $("board").innerHTML = deck.map(k => `<div class="card" data-k="${k}"><div class="b">💗</div><div class="f"><img src="${PAIRS[k][0]}" alt="" draggable="false"></div></div>`).join("");
     first = null; lock = false; moves = 0; found = 0;
     $("moves").textContent = 0; $("found").textContent = 0;
-    $("gmsg").textContent = "Lật 2 thẻ giống nhau để duyệt từng mục báo cáo";
+    $("gmsg").textContent = "Lật 2 thẻ có ảnh giống nhau để ghép cặp";
   }
   $("board").addEventListener("click", e => {
     const card = e.target.closest(".card");
@@ -476,7 +479,7 @@
   });
   function win() {
     const rank = moves <= 12 ? "Xuất sắc 🏆" : moves <= 18 ? "Tốt 👍" : "Đạt yêu cầu 😆";
-    $("winText").innerHTML = `Đối tác Đôn Ngạt đã duyệt đủ <b>8/8</b> mục báo cáo sau <b>${moves}</b> lượt.<br>Xếp loại: <b>${rank}</b>`;
+    $("winText").innerHTML = `Đối tác Đôn Ngạt đã ghép đủ <b>8/8</b> cặp ảnh sau <b>${moves}</b> lượt.<br>Xếp loại: <b>${rank}</b>`;
     $("winText").innerHTML += "<br><br>🔓 <b>Công văn đã được mở khóa!</b>";
     unlocked = true; try { localStorage.setItem("anniUnlocked", "1"); } catch (e) {}
     refreshLock();
