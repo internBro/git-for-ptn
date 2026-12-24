@@ -257,7 +257,18 @@
   .quest.done::after { content: " ✔"; }
   #goLetter.ready { background: var(--gold); color: #fff; animation: glow 1.6s ease-in-out infinite; }
   .play { display: block; width: 100%; max-width: 380px; aspect-ratio: 2 / 3; margin: 10px auto 0; border-radius: 14px; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 16px 40px rgba(0,0,0,.4); }
-  #fly, #catch { z-index: 13; }
+  #fly, #pika { z-index: 13; }
+  .pk-wrap { max-width: 460px; }
+  .pk-board { position: relative; width: min(440px, 96vw, 74vh); aspect-ratio: 10 / 12; margin: 8px auto 0; }
+  .pk { position: absolute; padding: 1.5px; border: 0; background: none; cursor: pointer; transition: top .25s; }
+  .pk img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; border: 2px solid #fff; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  .pk.sel img { border-color: #ffd166; box-shadow: 0 0 0 3px #ffd166; transform: scale(1.06); }
+  .pk.no img { animation: shake .3s; }
+  .pk-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .pk-line polyline { fill: none; stroke: #ffd166; stroke-width: .12; stroke-linejoin: round; stroke-linecap: round; }
+  .pk-btns { margin-top: 12px; }
+  .pk-btns .btn { font-size: 14px; padding: 8px 16px; }
+  .pk-btns .btn:disabled { opacity: .45; cursor: default; }
   .lock-msg { margin-top: 14px; font-size: 14px; opacity: .8; min-height: 22px; }
   .lock-msg.warn { opacity: 1; color: #ffd166; font-weight: 600; animation: shake .35s; }
   .end .btns { margin-top: 14px; }
@@ -283,7 +294,7 @@
     <div class="quests">
       <button class="quest" type="button" data-q="memory">🃏 Lật thẻ</button>
       <button class="quest" type="button" data-q="fly">🐦 Bay qua Nyan</button>
-      <button class="quest" type="button" data-q="catch">💗 Hứng tim</button>
+      <button class="quest" type="button" data-q="pika">⚡ Pikachu siêu khó</button>
     </div>
     <div class="btns"><button class="btn alt" id="goLetter" type="button">🔒 Công văn (0/3)</button></div>
     <div class="lock-msg" id="lockMsg">Hoàn thành 3 nhiệm vụ để mở khóa công văn 🔑</div>
@@ -314,15 +325,19 @@
   </div>
 </div>
 
-<div id="catch" class="screen gone">
-  <div class="g-wrap">
+<div id="pika" class="screen gone">
+  <div class="g-wrap pk-wrap">
     <div class="g-top">
       <button type="button" data-home>‹ Trang chủ</button>
-      <span>Tim: <b id="catchScore">0</b>/15</span>
+      <span>⏱ <b id="pkTime">7:00</b> · Cặp: <b id="pkLeft">0</b>/40</span>
     </div>
-    <h2>Hứng tim</h2>
-    <div class="g-msg">Kéo giỏ hứng 💗 · né mây 🌧️ (dính là mất 3 tim)</div>
-    <canvas id="catchCv" class="play"></canvas>
+    <h2>Pikachu siêu khó</h2>
+    <div class="g-msg" id="pkMsg"></div>
+    <div class="pk-board" id="pkBoard"></div>
+    <div class="btns pk-btns">
+      <button class="btn alt" id="pkShuffle" type="button">🔀 Đảo (3)</button>
+      <button class="btn alt" id="pkAgain" type="button">↻ Chơi lại</button>
+    </div>
   </div>
 </div>
 
@@ -446,8 +461,8 @@
   /* ===== Trang chủ: 3 nhiệm vụ, xong cả 3 mới mở được công văn ===== */
   let started = false, current = "memory";
   const hide = id => $(id).classList.add("gone"), show = id => $(id).classList.remove("gone");
-  const QUESTS = ["memory", "fly", "catch"];
-  const SCREEN = { memory: "game", fly: "fly", catch: "catch" };
+  const QUESTS = ["memory", "fly", "pika"];
+  const SCREEN = { memory: "game", fly: "fly", pika: "pika" };
   let done = {};
   try { done = JSON.parse(localStorage.getItem("anniDone") || "{}") || {}; } catch (e) {}
   const doneCount = () => QUESTS.filter(q => done[q]).length;
@@ -461,7 +476,7 @@
     $("lockMsg").textContent = allDone() ? "Đã xong 3 nhiệm vụ, công văn mở khóa rồi 🔓" : "Hoàn thành 3 nhiệm vụ để mở khóa công văn 🔑";
   }
   refreshLock();
-  function hideAll() { ["home", "game", "fly", "catch", "win"].forEach(hide); stopFly(); stopCatch(); }
+  function hideAll() { ["home", "game", "fly", "pika", "win"].forEach(hide); stopFly(); stopPika(); }
   function goLetter() {
     if (!allDone()) {
       const m = $("lockMsg");
@@ -475,7 +490,7 @@
   function goHome() { hideAll(); show("home"); refreshLock(); scrollTo(0, 0); }
   function play(q) {
     hideAll(); current = q; show(SCREEN[q]);
-    if (q === "memory") newGame(); else if (q === "fly") startFly(); else startCatch();
+    if (q === "memory") newGame(); else if (q === "fly") startFly(); else startPika();
   }
   document.querySelectorAll(".quest").forEach(b => b.addEventListener("click", () => play(b.dataset.q)));
   $("goLetter").addEventListener("click", goLetter);
@@ -682,52 +697,138 @@
     if (f.state !== "won") flyRaf = requestAnimationFrame(flyLoop);
   }
 
-  /* ===== Game 3: kéo giỏ hứng tim, né mây mưa, đủ 15 tim là thắng ===== */
-  const catchCv = $("catchCv"), cg = setupCanvas(catchCv);
-  const CATCH_GOAL = 15;
-  let ct = null, catchRaf = 0, catchLast = 0;
-  function startCatch() {
-    ct = { x: W / 2, items: [], score: 0, state: "ready", spawn: 0, t: 0, flash: 0 };
-    $("catchScore").textContent = 0; catchLast = 0;
-    cancelAnimationFrame(catchRaf); catchRaf = requestAnimationFrame(catchLoop);
+  /* ===== Game 3: Pikachu siêu khó — nối 2 ô ảnh giống nhau bằng đường tối đa 2 lần rẽ =====
+     20 ảnh × 4 = 80 ô (8 cột × 10 hàng), ăn xong ô rơi xuống, có giờ, chỉ 3 lần đảo. */
+  const PK_ROWS = 10, PK_COLS = 8, PK_TYPES = 20, PK_TIME = 420, PK_SHUFFLES = 3;
+  const PK_IMG = Array.from({ length: PK_TYPES }, (_, i) => `pika/${i + 1}.jpg`);
+  PK_IMG.forEach(s => { new Image().src = s; });
+  let pk = null, pkTimer = 0;
+  const pkBoard = $("pkBoard");
+  // Lưới có viền trống bao quanh để đường nối đi vòng ra ngoài
+  const GR = PK_ROWS + 2, GC = PK_COLS + 2;
+  function startPika() {
+    const deck = [];
+    for (let t = 0; t < PK_TYPES; t++) for (let k = 0; k < 4; k++) deck.push(t + 1);
+    shuffleArr(deck);
+    const g = Array.from({ length: GR }, () => new Array(GC).fill(0));
+    let i = 0;
+    for (let r = 1; r <= PK_ROWS; r++) for (let c = 1; c <= PK_COLS; c++) g[r][c] = deck[i++];
+    pk = { g, sel: null, left: deck.length, time: PK_TIME, shuffles: PK_SHUFFLES, busy: false, over: false };
+    if (!pkHasMove()) pkShuffle(true);
+    pkRender(); pkHud();
+    $("pkMsg").textContent = "Chạm 2 ô ảnh giống nhau, nối được bằng đường gấp tối đa 2 lần";
+    clearInterval(pkTimer); pkTimer = setInterval(pkTick, 1000);
   }
-  function stopCatch() { cancelAnimationFrame(catchRaf); catchRaf = 0; }
-  function moveBasket(e) { if (!ct) return; ct.x = Math.max(30, Math.min(W - 30, toLocal(catchCv, e).x)); }
-  catchCv.addEventListener("pointerdown", e => { e.preventDefault(); moveBasket(e); if (ct && ct.state === "ready") ct.state = "run"; });
-  catchCv.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons || e.pressure) moveBasket(e); });
-  function catchLoop(now) {
-    const k = catchLast ? Math.min((now - catchLast) / 16.67, 3) : 1; catchLast = now;
-    const c = ct; c.t += k; c.flash = Math.max(0, c.flash - k);
-    if (c.state === "run") {
-      c.spawn -= k;
-      if (c.spawn <= 0) {
-        c.spawn = rand(26, 42);
-        const bad = Math.random() < .25;
-        c.items.push({ x: rand(20, W - 20), y: -20, v: rand(2.2, 3.6), bad, ch: bad ? "🌧️" : HEARTS[Math.floor(Math.random() * 4)] });
-      }
-      for (const it of c.items) {
-        it.y += it.v * k;
-        if (!it.hit && it.y > H - 70 && it.y < H - 30 && Math.abs(it.x - c.x) < 38) {
-          it.hit = true;
-          if (it.bad) { c.score = Math.max(0, c.score - 3); c.flash = 18; }
-          else c.score++;
-          $("catchScore").textContent = c.score;
-          if (c.score >= CATCH_GOAL) { c.state = "won"; setTimeout(() => complete("catch", `Đã hứng đủ <b>${CATCH_GOAL}</b> trái tim 💗<br>Mây mưa không cản được đâu!`), 400); }
-        }
-      }
-      c.items = c.items.filter(it => !it.hit && it.y < H + 30);
+  function stopPika() { clearInterval(pkTimer); pkTimer = 0; }
+  function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function pkHud() {
+    const m = Math.floor(pk.time / 60), s = pk.time % 60;
+    $("pkTime").textContent = `${m}:${String(s).padStart(2, "0")}`;
+    $("pkTime").style.color = pk.time <= 30 ? "#ffd166" : "";
+    $("pkLeft").textContent = (80 - pk.left) / 2;
+    $("pkShuffle").textContent = `🔀 Đảo (${pk.shuffles})`;
+    $("pkShuffle").disabled = pk.shuffles <= 0 || pk.over;
+  }
+  function pkTick() {
+    if (!pk || pk.over) return;
+    pk.time--; pkHud();
+    if (pk.time <= 0) {
+      pk.over = true; stopPika();
+      $("pkMsg").innerHTML = "⏰ <b>Hết giờ rồi 😭</b> Bấm <b>Chơi lại</b> để thử lần nữa";
     }
-    const bg = cg.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#2b1630"); bg.addColorStop(1, "#5a1f3d");
-    cg.fillStyle = bg; cg.fillRect(0, 0, W, H);
-    if (c.flash) { cg.fillStyle = `rgba(120,160,255,${c.flash / 40})`; cg.fillRect(0, 0, W, H); }
-    cg.textAlign = "center"; cg.textBaseline = "middle"; cg.font = "30px serif";
-    for (const it of c.items) cg.fillText(it.ch, it.x, it.y);
-    cg.font = "48px serif"; cg.fillText("🧺", c.x, H - 44);
-    cg.fillStyle = "rgba(255,255,255,.18)"; cg.fillRect(20, 16, W - 40, 8);
-    cg.fillStyle = "#e0457b"; cg.fillRect(20, 16, (W - 40) * Math.min(1, c.score / CATCH_GOAL), 8);
-    if (c.state === "ready") banner(cg, "Chạm để bắt đầu 💗", "Kéo giỏ qua lại để hứng tim");
-    if (c.state !== "won") catchRaf = requestAnimationFrame(catchLoop);
   }
+  function pkRender() {
+    const cw = 100 / GC, ch = 100 / GR;
+    let html = "";
+    for (let r = 1; r <= PK_ROWS; r++) for (let c = 1; c <= PK_COLS; c++) {
+      const t = pk.g[r][c]; if (!t) continue;
+      const sel = pk.sel && pk.sel[0] === r && pk.sel[1] === c ? " sel" : "";
+      html += `<button type="button" class="pk${sel}" data-r="${r}" data-c="${c}" style="left:${c * cw}%;top:${r * ch}%;width:${cw}%;height:${ch}%"><img src="${PK_IMG[t - 1]}" alt="" draggable="false"></button>`;
+    }
+    pkBoard.innerHTML = html + `<svg class="pk-line" viewBox="0 0 ${GC} ${GR}" preserveAspectRatio="none"><polyline id="pkLine" points="" /></svg>`;
+  }
+  // Tìm đường nối (BFS theo số lần rẽ), trả về danh sách điểm gấp hoặc null
+  function pkPath(a, b) {
+    const g = pk.g, D = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    const best = Array.from({ length: GR }, () => Array.from({ length: GC }, () => [9, 9, 9, 9]));
+    const q = [];
+    for (let d = 0; d < 4; d++) { q.push([a[0], a[1], d, 0, [[a[0], a[1]]]]); }
+    while (q.length) {
+      const [r, c, d, turns, pts] = q.shift();
+      let nr = r + D[d][0], nc = c + D[d][1];
+      while (nr >= 0 && nr < GR && nc >= 0 && nc < GC) {
+        if (nr === b[0] && nc === b[1]) return [...pts, [nr, nc]];
+        if (g[nr][nc]) break;
+        if (best[nr][nc][d] > turns) {
+          best[nr][nc][d] = turns;
+          if (turns < 2) for (let nd = 0; nd < 4; nd++) if (nd !== d && (nd ^ 1) !== d) q.push([nr, nc, nd, turns + 1, [...pts, [nr, nc]]]);
+        }
+        nr += D[d][0]; nc += D[d][1];
+      }
+    }
+    return null;
+  }
+  function pkHasMove() {
+    const pos = {};
+    for (let r = 1; r <= PK_ROWS; r++) for (let c = 1; c <= PK_COLS; c++) { const t = pk.g[r][c]; if (t) (pos[t] = pos[t] || []).push([r, c]); }
+    for (const t in pos) { const p = pos[t]; for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (pkPath(p[i], p[j])) return true; }
+    return false;
+  }
+  function pkShuffle(free) {
+    const cells = [], vals = [];
+    for (let r = 1; r <= PK_ROWS; r++) for (let c = 1; c <= PK_COLS; c++) if (pk.g[r][c]) { cells.push([r, c]); vals.push(pk.g[r][c]); }
+    for (let tries = 0; tries < 50; tries++) {
+      shuffleArr(vals); cells.forEach(([r, c], i) => { pk.g[r][c] = vals[i]; });
+      if (!pk.left || pkHasMove()) break;
+    }
+    if (!free) pk.shuffles--;
+    pk.sel = null;
+  }
+  // Ăn xong thì các ô trong cột rơi xuống
+  function pkGravity() {
+    for (let c = 1; c <= PK_COLS; c++) {
+      const col = [];
+      for (let r = PK_ROWS; r >= 1; r--) if (pk.g[r][c]) col.push(pk.g[r][c]);
+      for (let r = PK_ROWS, i = 0; r >= 1; r--, i++) pk.g[r][c] = col[i] || 0;
+    }
+  }
+  pkBoard.addEventListener("click", e => {
+    const b = e.target.closest(".pk"); if (!b || !pk || pk.busy || pk.over) return;
+    const r = +b.dataset.r, c = +b.dataset.c;
+    if (!pk.sel) { pk.sel = [r, c]; b.classList.add("sel"); return; }
+    const [sr, sc] = pk.sel;
+    if (sr === r && sc === c) { pk.sel = null; b.classList.remove("sel"); return; }
+    const path = pk.g[sr][sc] === pk.g[r][c] ? pkPath([sr, sc], [r, c]) : null;
+    if (!path) {
+      // không nối được: chọn ô mới
+      pkBoard.querySelector(".pk.sel")?.classList.remove("sel");
+      pk.sel = [r, c]; b.classList.add("sel");
+      b.classList.remove("no"); void b.offsetWidth; b.classList.add("no");
+      return;
+    }
+    pk.busy = true; b.classList.add("sel");
+    $("pkLine").setAttribute("points", path.map(([pr, pc]) => `${pc + .5},${pr + .5}`).join(" "));
+    const rect = b.getBoundingClientRect();
+    for (let i = 0; i < 4; i++) setTimeout(() => heart(rect.left + rect.width / 2 + rand(-20, 20), rect.top), i * 50);
+    setTimeout(() => {
+      pk.g[sr][sc] = 0; pk.g[r][c] = 0; pk.left -= 2; pk.sel = null;
+      pkGravity();
+      if (!pk.left) {
+        pk.over = true; stopPika(); pkRender(); pkHud();
+        const used = PK_TIME - pk.time;
+        setTimeout(() => complete("pika", `Đã nối hết <b>40</b> cặp trong <b>${Math.floor(used / 60)} phút ${used % 60} giây</b> 🏆<br>Pikachu siêu khó cũng không làm khó được đối tác!`), 300);
+      } else {
+        if (!pkHasMove()) { pkShuffle(true); $("pkMsg").textContent = "Hết đường nối, bàn tự đảo lại 🔀"; }
+        pkRender(); pkHud();
+      }
+      pk.busy = false;
+    }, 260);
+  });
+  $("pkShuffle").addEventListener("click", () => {
+    if (!pk || pk.over || pk.shuffles <= 0) return;
+    pkShuffle(false); pkRender(); pkHud(); $("pkMsg").textContent = "Đã đảo bàn 🔀";
+  });
+  $("pkAgain").addEventListener("click", () => play("pika"));
 
   /* Báo cho Hfam qua app ntfy (cùng kênh với thiệp Noel) khi công văn được mở, mỗi máy báo 1 lần */
   const NTFY_TOPIC = "hfam-xmas-6f287907fb3e";
