@@ -207,7 +207,7 @@
   .home-card .sub { opacity: .75; font-size: 14px; margin-top: 2px; }
   .polaroid {
     background: #fff; padding: 10px 10px 46px; border-radius: 4px; position: relative;
-    box-shadow: 0 24px 60px rgba(0,0,0,.5); margin: 26px auto 30px; transform: rotate(-3deg); max-width: min(330px, 46vh);
+    box-shadow: 0 24px 60px rgba(0,0,0,.5); margin: 26px auto 30px; transform: rotate(-3deg); max-width: min(320px, 40vh);
     animation: polIn 1.1s cubic-bezier(.2,.9,.3,1.2) both;
   }
   .polaroid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 2px; }
@@ -247,6 +247,17 @@
   .win-box .stamp { position: static; margin: 0 auto 14px; }
   .win-box p { margin: 0 0 18px; }
   .win-box .btn.alt { box-shadow: inset 0 0 0 1.5px var(--rose); }
+  .quests { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .quest {
+    font: inherit; font-weight: 700; font-size: 15px; border: 0; border-radius: 99px; padding: 10px 16px; cursor: pointer;
+    background: var(--rose); color: #fff; box-shadow: 0 8px 24px rgba(224,69,123,.35); transition: transform .15s;
+  }
+  .quest:active { transform: scale(.95); }
+  .quest.done { background: #2f9e6b; box-shadow: 0 8px 24px rgba(47,158,107,.35); }
+  .quest.done::after { content: " ✔"; }
+  #goLetter.ready { background: var(--gold); color: #fff; animation: glow 1.6s ease-in-out infinite; }
+  .play { display: block; width: 100%; max-width: 380px; aspect-ratio: 2 / 3; margin: 10px auto 0; border-radius: 14px; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 16px 40px rgba(0,0,0,.4); }
+  #fly, #catch { z-index: 13; }
   .lock-msg { margin-top: 14px; font-size: 14px; opacity: .8; min-height: 22px; }
   .lock-msg.warn { opacity: 1; color: #ffd166; font-weight: 600; animation: shake .35s; }
   .end .btns { margin-top: 14px; }
@@ -269,11 +280,13 @@
       <img src="couple.jpg?v=2" alt="Hfam và Nyan">
       <div class="cap">Hfam &amp; Nyan 💛</div>
     </div>
-    <div class="btns">
-      <button class="btn" id="goGame" type="button">🎮 Chơi game</button>
-      <button class="btn alt" id="goLetter" type="button">🔒 Công văn đang khóa</button>
+    <div class="quests">
+      <button class="quest" type="button" data-q="memory">🃏 Lật thẻ</button>
+      <button class="quest" type="button" data-q="fly">🐦 Bay qua Nyan</button>
+      <button class="quest" type="button" data-q="catch">💗 Hứng tim</button>
     </div>
-    <div class="lock-msg" id="lockMsg">Thắng game ghép cặp để mở khóa công văn 🔑</div>
+    <div class="btns"><button class="btn alt" id="goLetter" type="button">🔒 Công văn (0/3)</button></div>
+    <div class="lock-msg" id="lockMsg">Hoàn thành 3 nhiệm vụ để mở khóa công văn 🔑</div>
   </div>
 </div>
 
@@ -289,12 +302,36 @@
   </div>
 </div>
 
+<div id="fly" class="screen gone">
+  <div class="g-wrap">
+    <div class="g-top">
+      <button type="button" data-home>‹ Trang chủ</button>
+      <span>Đã qua: <b id="flyScore">0</b>/10 cột</span>
+    </div>
+    <h2>Hfam bay qua Nyan</h2>
+    <div class="g-msg">Chạm màn hình để bay lên, đừng đâm vào cột Nyan nhé</div>
+    <canvas id="flyCv" class="play"></canvas>
+  </div>
+</div>
+
+<div id="catch" class="screen gone">
+  <div class="g-wrap">
+    <div class="g-top">
+      <button type="button" data-home>‹ Trang chủ</button>
+      <span>Tim: <b id="catchScore">0</b>/15</span>
+    </div>
+    <h2>Hứng tim</h2>
+    <div class="g-msg">Kéo giỏ hứng 💗 · né mây 🌧️ (dính là mất 3 tim)</div>
+    <canvas id="catchCv" class="play"></canvas>
+  </div>
+</div>
+
 <div id="win" class="gone">
   <div class="win-box">
     <div class="stamp show">ĐẠT CHUẨN<br>💗<br>ĐỐI TÁC<br>UY TÍN</div>
     <p id="winText"></p>
     <div class="btns">
-      <button class="btn" id="winLetter" type="button">📩 Đọc công văn</button>
+      <button class="btn" id="winNext" type="button">🏠 Về trang chủ</button>
       <button class="btn alt" id="again" type="button">Chơi lại</button>
     </div>
   </div>
@@ -395,7 +432,7 @@
   function openLetter() {
     if (opened) return; opened = true;
     clearTimeout(typingTimer); dropEnvelope();
-    $("env").classList.add("opening");
+    $("env").classList.add("opening"); notifyOpened();
     $("hint").classList.remove("show");
     setTimeout(() => { confetti(90); $("intro").classList.add("gone"); document.body.classList.remove("locked"); }, 1700);
     setTimeout(startLetter, 2000);
@@ -406,56 +443,69 @@
     $("intro").classList.add("gone"); document.body.classList.remove("locked"); startLetter();
   });
 
-  /* ===== Trang chủ: mở công văn hoặc chơi game ===== */
-  let started = false;
+  /* ===== Trang chủ: 3 nhiệm vụ, xong cả 3 mới mở được công văn ===== */
+  let started = false, current = "memory";
   const hide = id => $(id).classList.add("gone"), show = id => $(id).classList.remove("gone");
-  /* Lá thư bị khóa: phải thắng game mới mở được (nhớ trên máy để lần sau khỏi chơi lại) */
-  let unlocked = false;
-  try { unlocked = localStorage.getItem("anniUnlocked") === "1"; } catch (e) {}
+  const QUESTS = ["memory", "fly", "catch"];
+  const SCREEN = { memory: "game", fly: "fly", catch: "catch" };
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem("anniDone") || "{}") || {}; } catch (e) {}
+  const doneCount = () => QUESTS.filter(q => done[q]).length;
+  const allDone = () => doneCount() === QUESTS.length;
   function refreshLock() {
-    $("goLetter").textContent = unlocked ? "📩 Mở công văn" : "🔒 Công văn đang khóa";
-    $("lockMsg").textContent = unlocked ? "Công văn đã mở khóa 🔓" : "Thắng game ghép cặp để mở khóa công văn 🔑";
+    document.querySelectorAll(".quest").forEach(b => b.classList.toggle("done", !!done[b.dataset.q]));
+    const g = $("goLetter");
+    g.textContent = allDone() ? "📩 Mở công văn" : `🔒 Công văn (${doneCount()}/3)`;
+    g.classList.toggle("ready", allDone());
+    $("lockMsg").classList.remove("warn");
+    $("lockMsg").textContent = allDone() ? "Đã xong 3 nhiệm vụ, công văn mở khóa rồi 🔓" : "Hoàn thành 3 nhiệm vụ để mở khóa công văn 🔑";
   }
   refreshLock();
+  function hideAll() { ["home", "game", "fly", "catch", "win"].forEach(hide); stopFly(); stopCatch(); }
   function goLetter() {
-    if (!unlocked) {
+    if (!allDone()) {
       const m = $("lockMsg");
-      m.textContent = "Chưa thắng game thì không được đọc nha 😤 Chơi đi!";
+      m.textContent = `Mới xong ${doneCount()}/3 nhiệm vụ thôi, chưa được đọc nha 😤`;
       m.classList.remove("warn"); void m.offsetWidth; m.classList.add("warn");
       return;
     }
-    hide("home"); hide("game"); hide("win");
+    hideAll();
     if (!started) { started = true; setTimeout(typeLines, 600); }
   }
-  function goHome() { hide("game"); hide("win"); show("home"); scrollTo(0, 0); }
-  function goGame() { hide("home"); hide("win"); show("game"); newGame(); }
+  function goHome() { hideAll(); show("home"); refreshLock(); scrollTo(0, 0); }
+  function play(q) {
+    hideAll(); current = q; show(SCREEN[q]);
+    if (q === "memory") newGame(); else if (q === "fly") startFly(); else startCatch();
+  }
+  document.querySelectorAll(".quest").forEach(b => b.addEventListener("click", () => play(b.dataset.q)));
   $("goLetter").addEventListener("click", goLetter);
-  $("winLetter").addEventListener("click", goLetter);
-  $("goGame").addEventListener("click", goGame);
-  $("again").addEventListener("click", goGame);
+  $("winNext").addEventListener("click", () => allDone() ? goLetter() : goHome());
+  $("again").addEventListener("click", () => play(current));
   document.querySelectorAll("[data-home]").forEach(b => b.addEventListener("click", goHome));
-  document.querySelectorAll("[data-game]").forEach(b => b.addEventListener("click", goGame));
+  document.querySelectorAll("[data-game]").forEach(b => b.addEventListener("click", goHome));
 
-  /* ===== Trò chơi: ghép 8 cặp mục báo cáo ===== */
-  const PAIRS = [
-    ["cards/1.jpg", "Cặp đôi suy tư trong mê cung gương 🪞"],
-    ["cards/2.jpg", "Cún lè lưỡi chào đối tác 🐶"],
-    ["cards/3.jpg", "Từ bé đã mê màu vàng 💛"],
-    ["cards/4.jpg", "Ninja khăn mặt đội mũ bảo hiểm 🪖"],
-    ["cards/5.jpg", "Áo đôi đã được duyệt 👕"],
-    ["cards/6.jpg", "Biểu cảm khi bị trêu 😬"],
-    ["cards/7.jpg", "Người mẫu ôm cây chuyên nghiệp 🌳"],
-    ["cards/8.jpg", "Nụ cười chiếm spotlight 😆"]
-  ];
+  function complete(q, text) {
+    done[q] = true;
+    try { localStorage.setItem("anniDone", JSON.stringify(done)); } catch (e) {}
+    refreshLock();
+    const left = QUESTS.length - doneCount();
+    $("winText").innerHTML = text + (left
+      ? `<br><br>Còn <b>${left}</b> nhiệm vụ nữa là mở được công văn 🔑`
+      : "<br><br>🔓 <b>Xong cả 3 nhiệm vụ, công văn đã mở khóa!</b>");
+    $("winNext").textContent = left ? "🏠 Làm nhiệm vụ tiếp" : "📩 Đọc công văn";
+    show("win"); confetti(90);
+  }
+
+  /* ===== Game 1: lật thẻ ghép 8 cặp ảnh ===== */
+  const PAIRS = ["cards/1.jpg", "cards/2.jpg", "cards/3.jpg", "cards/4.jpg", "cards/5.jpg", "cards/6.jpg", "cards/7.jpg", "cards/8.jpg"];
   let first = null, lock = false, moves = 0, found = 0;
-  PAIRS.forEach(p => { new Image().src = p[0]; });
+  PAIRS.forEach(p => { new Image().src = p; });
   function newGame() {
     const deck = [...PAIRS.keys(), ...PAIRS.keys()];
     for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-    $("board").innerHTML = deck.map(k => `<div class="card" data-k="${k}"><div class="b">💗</div><div class="f"><img src="${PAIRS[k][0]}" alt="" draggable="false"></div></div>`).join("");
+    $("board").innerHTML = deck.map(k => `<div class="card" data-k="${k}"><div class="b">💗</div><div class="f"><img src="${PAIRS[k]}" alt="" draggable="false"></div></div>`).join("");
     first = null; lock = false; moves = 0; found = 0;
     $("moves").textContent = 0; $("found").textContent = 0;
-    $("gmsg").textContent = "Lật 2 thẻ có ảnh giống nhau để ghép cặp";
   }
   $("board").addEventListener("click", e => {
     const card = e.target.closest(".card");
@@ -469,19 +519,157 @@
       $("found").textContent = ++found;
       const r = card.getBoundingClientRect();
       for (let i = 0; i < 6; i++) setTimeout(() => heart(r.left + r.width / 2 + rand(-30, 30), r.top), i * 60);
-      if (found === PAIRS.length) setTimeout(win, 700);
+      if (found === PAIRS.length) setTimeout(() => {
+        const rank = moves <= 12 ? "Xuất sắc 🏆" : moves <= 18 ? "Tốt 👍" : "Đạt yêu cầu 😆";
+        complete("memory", `Đã ghép đủ <b>8/8</b> cặp ảnh sau <b>${moves}</b> lượt.<br>Xếp loại: <b>${rank}</b>`);
+      }, 700);
     } else {
       lock = true;
       setTimeout(() => { a.classList.remove("flip"); card.classList.remove("flip"); lock = false; }, 800);
     }
   });
-  function win() {
-    const rank = moves <= 12 ? "Xuất sắc 🏆" : moves <= 18 ? "Tốt 👍" : "Đạt yêu cầu 😆";
-    $("winText").innerHTML = `Đối tác Đôn Ngạt đã ghép đủ <b>8/8</b> cặp ảnh sau <b>${moves}</b> lượt.<br>Xếp loại: <b>${rank}</b>`;
-    $("winText").innerHTML += "<br><br>🔓 <b>Công văn đã được mở khóa!</b>";
-    unlocked = true; try { localStorage.setItem("anniUnlocked", "1"); } catch (e) {}
-    refreshLock();
-    show("win"); confetti(90);
+
+  /* Khung vẽ chung cho 2 game canvas: kích thước logic 360×540, nét theo màn hình */
+  if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+  const W = 360, H = 540;
+  function setupCanvas(cv) {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); return g;
+  }
+  function toLocal(cv, e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+  function banner(g, t1, t2) {
+    g.fillStyle = "rgba(43,22,48,.55)"; g.fillRect(0, H / 2 - 52, W, 104);
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "700 22px 'Be Vietnam Pro', sans-serif"; g.fillText(t1, W / 2, H / 2 - 14);
+    g.font = "15px 'Be Vietnam Pro', sans-serif"; g.fillText(t2, W / 2, H / 2 + 18);
+  }
+  const imgBird = new Image(); imgBird.src = "bird.jpg";
+  const imgPillar = new Image(); imgPillar.src = "pillar.jpg";
+
+  /* ===== Game 2: Hfam bay qua cột Nyan, qua 10 cột là thắng ===== */
+  const flyCv = $("flyCv"), fg = setupCanvas(flyCv);
+  const FLY_GOAL = 10, PW = 70, GAP = 185, SPACING = 215, SPEED = 2.2, GRAV = .3, FLAP = -6.4, R = 22;
+  let fly = null, flyRaf = 0, flyLast = 0;
+  function startFly() {
+    fly = { y: H / 2, vy: 0, pipes: [], score: 0, state: "ready", t: 0, overAt: 0 };
+    $("flyScore").textContent = 0; flyLast = 0;
+    cancelAnimationFrame(flyRaf); flyRaf = requestAnimationFrame(flyLoop);
+  }
+  function stopFly() { cancelAnimationFrame(flyRaf); flyRaf = 0; }
+  function addPipe(x) { fly.pipes.push({ x, gy: rand(90 + GAP / 2, H - 70 - GAP / 2), passed: false }); }
+  function flap() {
+    if (!fly) return;
+    if (fly.state === "ready") { fly.state = "run"; addPipe(W + 40); }
+    if (fly.state === "over") { if (performance.now() - fly.overAt > 600) startFly(); return; }
+    if (fly.state === "run") fly.vy = FLAP;
+  }
+  flyCv.addEventListener("pointerdown", e => { e.preventDefault(); flap(); });
+  addEventListener("keydown", e => { if (e.code === "Space" && !$("fly").classList.contains("gone")) { e.preventDefault(); flap(); } });
+  function drawPillar(x, top, h, flip) {
+    if (h <= 0) return;
+    fg.save(); fg.beginPath(); fg.roundRect(x, top, PW, h, 10); fg.clip();
+    if (imgPillar.complete && imgPillar.naturalWidth) {
+      const s = Math.max(PW / imgPillar.naturalWidth, h / imgPillar.naturalHeight);
+      const iw = imgPillar.naturalWidth * s, ih = imgPillar.naturalHeight * s;
+      if (flip) { fg.translate(x + PW / 2, top + h / 2); fg.scale(1, -1); fg.drawImage(imgPillar, -iw / 2, -h / 2, iw, ih); }
+      else fg.drawImage(imgPillar, x + (PW - iw) / 2, top, iw, ih);
+    } else { fg.fillStyle = "#e0457b"; fg.fillRect(x, top, PW, h); }
+    fg.restore();
+    fg.lineWidth = 4; fg.strokeStyle = "#fff"; fg.beginPath(); fg.roundRect(x, top, PW, h, 10); fg.stroke();
+  }
+  function flyLoop(now) {
+    const k = flyLast ? Math.min((now - flyLast) / 16.67, 3) : 1; flyLast = now;
+    const f = fly; f.t += k;
+    if (f.state === "run") {
+      f.vy += GRAV * k; f.y += f.vy * k;
+      for (const p of f.pipes) p.x -= SPEED * k;
+      const last = f.pipes[f.pipes.length - 1];
+      if (last && last.x < W - SPACING) addPipe(last.x + SPACING);
+      if (f.pipes.length && f.pipes[0].x < -PW) f.pipes.shift();
+      const bx = 90;
+      for (const p of f.pipes) {
+        if (!p.passed && p.x + PW < bx - R) {
+          p.passed = true; f.score++; $("flyScore").textContent = f.score;
+          heart(flyCv.getBoundingClientRect().left + bx * flyCv.getBoundingClientRect().width / W, flyCv.getBoundingClientRect().top + 40);
+          if (f.score >= FLY_GOAL) { f.state = "won"; setTimeout(() => complete("fly", `Hfam đã bay qua <b>${FLY_GOAL}</b> cột Nyan mà không đâm phát nào 🐦`), 500); }
+        }
+        const hitX = bx + R * .8 > p.x && bx - R * .8 < p.x + PW;
+        const hitY = f.y - R * .8 < p.gy - GAP / 2 || f.y + R * .8 > p.gy + GAP / 2;
+        if (hitX && hitY) { f.state = "over"; f.overAt = now; }
+      }
+      if (f.y + R > H) { f.y = H - R; f.state = "over"; f.overAt = now; }
+      if (f.y - R < 0) { f.y = R; f.vy = 0; }
+    } else if (f.state === "ready") f.y = H / 2 + Math.sin(f.t / 12) * 8;
+
+    const sky = fg.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#5a1f3d"); sky.addColorStop(1, "#f7a8c4");
+    fg.fillStyle = sky; fg.fillRect(0, 0, W, H);
+    fg.fillStyle = "rgba(255,255,255,.7)";
+    for (let i = 0; i < 18; i++) { const sx = (i * 97 - f.t * .4) % (W + 20); fg.beginPath(); fg.arc((sx + W + 20) % (W + 20) - 10, (i * 53) % (H - 60), 1.6, 0, 7); fg.fill(); }
+    for (const p of f.pipes) { drawPillar(p.x, 0, p.gy - GAP / 2, true); drawPillar(p.x, p.gy + GAP / 2, H - (p.gy + GAP / 2), false); }
+    fg.save(); fg.translate(90, f.y); fg.rotate(Math.max(-.5, Math.min(1.1, f.vy / 9)));
+    fg.beginPath(); fg.arc(0, 0, R, 0, 7); fg.closePath(); fg.save(); fg.clip();
+    if (imgBird.complete && imgBird.naturalWidth) fg.drawImage(imgBird, -R, -R, R * 2, R * 2); else { fg.fillStyle = "#ffd166"; fg.fill(); }
+    fg.restore(); fg.lineWidth = 3; fg.strokeStyle = "#fff"; fg.stroke(); fg.restore();
+    if (f.state === "ready") banner(fg, "Chạm để bay 🐦", `Qua ${FLY_GOAL} cột Nyan là thắng`);
+    if (f.state === "over") banner(fg, "Đâm vào Nyan rồi 😆", "Chạm để chơi lại");
+    if (f.state !== "won") flyRaf = requestAnimationFrame(flyLoop);
+  }
+
+  /* ===== Game 3: kéo giỏ hứng tim, né mây mưa, đủ 15 tim là thắng ===== */
+  const catchCv = $("catchCv"), cg = setupCanvas(catchCv);
+  const CATCH_GOAL = 15;
+  let ct = null, catchRaf = 0, catchLast = 0;
+  function startCatch() {
+    ct = { x: W / 2, items: [], score: 0, state: "ready", spawn: 0, t: 0, flash: 0 };
+    $("catchScore").textContent = 0; catchLast = 0;
+    cancelAnimationFrame(catchRaf); catchRaf = requestAnimationFrame(catchLoop);
+  }
+  function stopCatch() { cancelAnimationFrame(catchRaf); catchRaf = 0; }
+  function moveBasket(e) { if (!ct) return; ct.x = Math.max(30, Math.min(W - 30, toLocal(catchCv, e).x)); }
+  catchCv.addEventListener("pointerdown", e => { e.preventDefault(); moveBasket(e); if (ct && ct.state === "ready") ct.state = "run"; });
+  catchCv.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons || e.pressure) moveBasket(e); });
+  function catchLoop(now) {
+    const k = catchLast ? Math.min((now - catchLast) / 16.67, 3) : 1; catchLast = now;
+    const c = ct; c.t += k; c.flash = Math.max(0, c.flash - k);
+    if (c.state === "run") {
+      c.spawn -= k;
+      if (c.spawn <= 0) {
+        c.spawn = rand(26, 42);
+        const bad = Math.random() < .25;
+        c.items.push({ x: rand(20, W - 20), y: -20, v: rand(2.2, 3.6), bad, ch: bad ? "🌧️" : HEARTS[Math.floor(Math.random() * 4)] });
+      }
+      for (const it of c.items) {
+        it.y += it.v * k;
+        if (!it.hit && it.y > H - 70 && it.y < H - 30 && Math.abs(it.x - c.x) < 38) {
+          it.hit = true;
+          if (it.bad) { c.score = Math.max(0, c.score - 3); c.flash = 18; }
+          else c.score++;
+          $("catchScore").textContent = c.score;
+          if (c.score >= CATCH_GOAL) { c.state = "won"; setTimeout(() => complete("catch", `Đã hứng đủ <b>${CATCH_GOAL}</b> trái tim 💗<br>Mây mưa không cản được đâu!`), 400); }
+        }
+      }
+      c.items = c.items.filter(it => !it.hit && it.y < H + 30);
+    }
+    const bg = cg.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#2b1630"); bg.addColorStop(1, "#5a1f3d");
+    cg.fillStyle = bg; cg.fillRect(0, 0, W, H);
+    if (c.flash) { cg.fillStyle = `rgba(120,160,255,${c.flash / 40})`; cg.fillRect(0, 0, W, H); }
+    cg.textAlign = "center"; cg.textBaseline = "middle"; cg.font = "30px serif";
+    for (const it of c.items) cg.fillText(it.ch, it.x, it.y);
+    cg.font = "48px serif"; cg.fillText("🧺", c.x, H - 44);
+    cg.fillStyle = "rgba(255,255,255,.18)"; cg.fillRect(20, 16, W - 40, 8);
+    cg.fillStyle = "#e0457b"; cg.fillRect(20, 16, (W - 40) * Math.min(1, c.score / CATCH_GOAL), 8);
+    if (c.state === "ready") banner(cg, "Chạm để bắt đầu 💗", "Kéo giỏ qua lại để hứng tim");
+    if (c.state !== "won") catchRaf = requestAnimationFrame(catchLoop);
+  }
+
+  /* Báo cho Hfam qua app ntfy (cùng kênh với thiệp Noel) khi công văn được mở, mỗi máy báo 1 lần */
+  const NTFY_TOPIC = "hfam-xmas-6f287907fb3e";
+  function notifyOpened() {
+    try { if (localStorage.getItem("anniNotified")) return; localStorage.setItem("anniNotified", "1"); } catch (e) {}
+    const url = "https://ntfy.sh/" + NTFY_TOPIC + "/publish?title=" + encodeURIComponent("💌 Công văn kỉ niệm đã được mở")
+      + "&message=" + encodeURIComponent("Nyan - chan vừa bóc công văn lúc " + new Date().toLocaleTimeString("vi-VN")) + "&tags=love_letter";
+    try { fetch(url, { mode: "no-cors", keepalive: true }).catch(() => { new Image().src = url; }); } catch (e) { new Image().src = url; }
   }
 
   /* ===== Hiện lá thư: từng đoạn hiện ra khi cuộn tới ===== */
