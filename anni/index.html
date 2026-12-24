@@ -550,7 +550,7 @@
   /* ===== Game 2: Hfam bay qua 10 cột Nyan rồi về đích (ảnh Nyan) =====
      Cột 10 nhảy lên xuống cho khó. Mẹo: đang ở trong khe cột 1 mà bay thẳng lên cột trên là chui đường tắt về đích. */
   const flyCv = $("flyCv"), fg = setupCanvas(flyCv);
-  const FLY_GOAL = 10, PW = 70, GAP = 185, LAST_GAP = 185, MOON_X = 96, MOON_Y = 34, MOON_R = 17, SPACING = 215, SPEED = 2.2, GRAV = .3, FLAP = -6.4, R = 22, BX = 90;
+  const FLY_GOAL = 10, PW = 70, GAP = 185, LAST_GAP = 185, BREATHE = [4, 7], MOON_X = 96, MOON_Y = 34, MOON_R = 17, SPACING = 215, SPEED = 2.2, GRAV = .3, FLAP = -6.4, R = 22, BX = 90;
   const imgGoal = new Image(); imgGoal.src = "cards/8.jpg";
   // Trăng khuyết vẽ sẵn một lần (phần khuyết trong suốt)
   const moonImg = document.createElement("canvas"); moonImg.width = moonImg.height = 60;
@@ -566,7 +566,7 @@
   function addPipe(x) {
     fly.made++;
     const gap = fly.made === FLY_GOAL ? LAST_GAP : GAP;
-    fly.pipes.push({ x, n: fly.made, gap, gy: rand(90 + gap / 2, H - 70 - gap / 2), base: H / 2, passed: false });
+    fly.pipes.push({ x, n: fly.made, gap, breathe: BREATHE.includes(fly.made), gy: rand(90 + gap / 2, H - 70 - gap / 2), base: H / 2, passed: false });
   }
   function flap() {
     if (!fly) return;
@@ -625,6 +625,8 @@
         p.x -= SPEED * k;
         // Cột cuối nhảy lên xuống
         if (p.n === FLY_GOAL) p.gy = p.base + Math.sin(f.t / 24) * 110;
+        // Cột 4 và 7 co giãn: khe phình ra bóp lại
+        if (p.breathe) p.gap = 175 + Math.sin(f.t / 20 + p.n) * 35;
       }
       if (f.goal) f.goal.x -= SPEED * (f.secret ? 1.8 : 1) * k;
       const last = f.pipes[f.pipes.length - 1];
