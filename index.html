@@ -531,8 +531,10 @@ Món quà của eiu tối nay là đi ăn và đi ngắm siêu trăng với toi 
   const NTFY_TOPIC = "hfam-xmas-6f287907fb3e";
   function notifyOpened() {
     try { if (localStorage.getItem("xmasNotified")) return; localStorage.setItem("xmasNotified", "1"); } catch (e) {}
-    const q = "?title=" + encodeURIComponent("💌 Thư Giáng sinh đã được mở") + "&tags=christmas_tree";
-    fetch("https://ntfy.sh/" + NTFY_TOPIC + q, { method: "POST", body: TO + " vừa mở thư lúc " + new Date().toLocaleTimeString("vi-VN"), keepalive: true }).catch(() => {});
+    // Gửi bằng GET, mọi thứ nằm trong link (không cần body, không vướng CORS, chạy cả trong trình duyệt của Zalo/Messenger)
+    const url = "https://ntfy.sh/" + NTFY_TOPIC + "/publish?title=" + encodeURIComponent("💌 Thư Giáng sinh đã được mở")
+      + "&message=" + encodeURIComponent(TO + " vừa mở thư lúc " + new Date().toLocaleTimeString("vi-VN")) + "&tags=christmas_tree";
+    try { fetch(url, { mode: "no-cors", keepalive: true }).catch(() => { new Image().src = url; }); } catch (e) { new Image().src = url; }
   }
   function openLetter() {
     const l = $("letter");
