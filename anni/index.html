@@ -306,10 +306,10 @@
   <div class="g-wrap">
     <div class="g-top">
       <button type="button" data-home>‹ Trang chủ</button>
-      <span>Đã qua: <b id="flyScore">0</b>/10 cột</span>
+      <span>Đã qua: <b id="flyScore">0</b>/10 cột · 🏁</span>
     </div>
     <h2>Hfam bay qua Nyan</h2>
-    <div class="g-msg">Chạm màn hình để bay lên, đừng đâm vào cột Nyan nhé</div>
+    <div class="g-msg">Chạm để bay lên · qua 10 cột Nyan rồi về đích 🏁</div>
     <canvas id="flyCv" class="play"></canvas>
   </div>
 </div>
@@ -547,17 +547,22 @@
   const imgBird = new Image(); imgBird.src = "bird.jpg";
   const imgPillar = new Image(); imgPillar.src = "pillar.jpg";
 
-  /* ===== Game 2: Hfam bay qua cột Nyan, qua 10 cột là thắng ===== */
+  /* ===== Game 2: Hfam bay qua 10 cột Nyan rồi về đích (ảnh Nyan) =====
+     Cột 10 nhảy lên xuống cho khó. Mẹo: đang ở trong khe cột 1 mà bay thẳng lên cột trên là chui đường tắt về đích. */
   const flyCv = $("flyCv"), fg = setupCanvas(flyCv);
-  const FLY_GOAL = 10, PW = 70, GAP = 185, SPACING = 215, SPEED = 2.2, GRAV = .3, FLAP = -6.4, R = 22;
+  const FLY_GOAL = 10, PW = 70, GAP = 185, SPACING = 215, SPEED = 2.2, GRAV = .3, FLAP = -6.4, R = 22, BX = 90;
+  const imgGoal = new Image(); imgGoal.src = "cards/8.jpg";
   let fly = null, flyRaf = 0, flyLast = 0;
   function startFly() {
-    fly = { y: H / 2, vy: 0, pipes: [], score: 0, state: "ready", t: 0, overAt: 0 };
+    fly = { y: H / 2, vy: 0, pipes: [], made: 0, score: 0, state: "ready", t: 0, overAt: 0, goal: null, secret: false, warp: 0 };
     $("flyScore").textContent = 0; flyLast = 0;
     cancelAnimationFrame(flyRaf); flyRaf = requestAnimationFrame(flyLoop);
   }
   function stopFly() { cancelAnimationFrame(flyRaf); flyRaf = 0; }
-  function addPipe(x) { fly.pipes.push({ x, gy: rand(90 + GAP / 2, H - 70 - GAP / 2), passed: false }); }
+  function addPipe(x) {
+    fly.made++;
+    fly.pipes.push({ x, n: fly.made, gy: rand(90 + GAP / 2, H - 70 - GAP / 2), base: H / 2, passed: false });
+  }
   function flap() {
     if (!fly) return;
     if (fly.state === "ready") { fly.state = "run"; addPipe(W + 40); }
@@ -578,25 +583,65 @@
     fg.restore();
     fg.lineWidth = 4; fg.strokeStyle = "#fff"; fg.beginPath(); fg.roundRect(x, top, PW, h, 10); fg.stroke();
   }
+  // Đích: khung polaroid ảnh Nyan ở giữa màn hình
+  const GW = 112, GH = 140;
+  function drawGoal(x) {
+    const y = H / 2 - GH / 2;
+    fg.save(); fg.translate(x + GW / 2, H / 2); fg.rotate(-.05); fg.translate(-(x + GW / 2), -H / 2);
+    fg.fillStyle = "#fff"; fg.shadowColor = "rgba(0,0,0,.35)"; fg.shadowBlur = 16; fg.fillRect(x, y, GW, GH); fg.shadowBlur = 0;
+    if (imgGoal.complete && imgGoal.naturalWidth) {
+      const iw = GW - 12, ih = GH - 34, s = Math.max(iw / imgGoal.naturalWidth, ih / imgGoal.naturalHeight);
+      fg.save(); fg.beginPath(); fg.rect(x + 6, y + 6, iw, ih); fg.clip();
+      fg.drawImage(imgGoal, x + 6 + (iw - imgGoal.naturalWidth * s) / 2, y + 6 + (ih - imgGoal.naturalHeight * s) / 2, imgGoal.naturalWidth * s, imgGoal.naturalHeight * s);
+      fg.restore();
+    }
+    fg.fillStyle = "#e0457b"; fg.textAlign = "center"; fg.textBaseline = "middle";
+    fg.font = "700 15px 'Be Vietnam Pro', sans-serif"; fg.fillText("ĐÍCH 💗", x + GW / 2, y + GH - 14);
+    fg.restore();
+    fg.font = "26px serif"; fg.textAlign = "center"; fg.fillText("🏁", x + GW / 2, y - 22);
+  }
+  function hitPipe(p) {
+    const inX = BX + R * .8 > p.x && BX - R * .8 < p.x + PW;
+    if (!inX) return false;
+    const top = fly.y - R * .8 < p.gy - GAP / 2, bottom = fly.y + R * .8 > p.gy + GAP / 2;
+    // Đường tắt bí mật: đã vào hẳn khe cột 1 rồi mới bay thẳng lên cột trên
+    if (top && p.n === 1 && BX >= p.x + 8) return "secret";
+    return top || bottom;
+  }
   function flyLoop(now) {
     const k = flyLast ? Math.min((now - flyLast) / 16.67, 3) : 1; flyLast = now;
-    const f = fly; f.t += k;
+    const f = fly; f.t += k; f.warp = Math.max(0, f.warp - k);
     if (f.state === "run") {
       f.vy += GRAV * k; f.y += f.vy * k;
-      for (const p of f.pipes) p.x -= SPEED * k;
-      const last = f.pipes[f.pipes.length - 1];
-      if (last && last.x < W - SPACING) addPipe(last.x + SPACING);
-      if (f.pipes.length && f.pipes[0].x < -PW) f.pipes.shift();
-      const bx = 90;
       for (const p of f.pipes) {
-        if (!p.passed && p.x + PW < bx - R) {
+        p.x -= SPEED * k;
+        // Cột cuối nhảy lên xuống
+        if (p.n === FLY_GOAL) p.gy = p.base + Math.sin(f.t / 24) * 110;
+      }
+      if (f.goal) f.goal.x -= SPEED * (f.secret ? 1.8 : 1) * k;
+      const last = f.pipes[f.pipes.length - 1];
+      if (!f.goal && last && last.x < W - SPACING) {
+        if (f.made < FLY_GOAL) addPipe(last.x + SPACING); else f.goal = { x: last.x + SPACING };
+      }
+      if (f.pipes.length && f.pipes[0].x < -PW) f.pipes.shift();
+      for (const p of f.pipes) {
+        if (!p.passed && p.x + PW < BX - R) {
           p.passed = true; f.score++; $("flyScore").textContent = f.score;
-          heart(flyCv.getBoundingClientRect().left + bx * flyCv.getBoundingClientRect().width / W, flyCv.getBoundingClientRect().top + 40);
-          if (f.score >= FLY_GOAL) { f.state = "won"; setTimeout(() => complete("fly", `Hfam đã bay qua <b>${FLY_GOAL}</b> cột Nyan mà không đâm phát nào 🐦`), 500); }
+          const r = flyCv.getBoundingClientRect(); heart(r.left + BX * r.width / W, r.top + 40);
         }
-        const hitX = bx + R * .8 > p.x && bx - R * .8 < p.x + PW;
-        const hitY = f.y - R * .8 < p.gy - GAP / 2 || f.y + R * .8 > p.gy + GAP / 2;
-        if (hitX && hitY) { f.state = "over"; f.overAt = now; }
+        const hit = hitPipe(p);
+        if (hit === "secret") {
+          // Chui đường tắt: xoá hết cột, đích hiện ra ngay trước mặt
+          f.secret = true; f.pipes = []; f.goal = { x: W + 10 }; f.y = H / 2; f.vy = FLAP / 2; f.warp = 70;
+          confetti(40); break;
+        }
+        if (hit) { f.state = "over"; f.overAt = now; }
+      }
+      if (f.goal && BX + R > f.goal.x + 14) {
+        f.state = "won";
+        setTimeout(() => complete("fly", f.secret
+          ? "🤫 Tìm ra <b>đường tắt bí mật</b> ở cột 1, bay thẳng về đích!<br>Đối tác này lỏ thật sự 😆"
+          : `Hfam đã bay qua <b>${FLY_GOAL}</b> cột Nyan, cả cột nhảy nhảy, về tới đích 🏁`), 500);
       }
       if (f.y + R > H) { f.y = H - R; f.state = "over"; f.overAt = now; }
       if (f.y - R < 0) { f.y = R; f.vy = 0; }
@@ -606,12 +651,17 @@
     fg.fillStyle = sky; fg.fillRect(0, 0, W, H);
     fg.fillStyle = "rgba(255,255,255,.7)";
     for (let i = 0; i < 18; i++) { const sx = (i * 97 - f.t * .4) % (W + 20); fg.beginPath(); fg.arc((sx + W + 20) % (W + 20) - 10, (i * 53) % (H - 60), 1.6, 0, 7); fg.fill(); }
-    for (const p of f.pipes) { drawPillar(p.x, 0, p.gy - GAP / 2, true); drawPillar(p.x, p.gy + GAP / 2, H - (p.gy + GAP / 2), false); }
-    fg.save(); fg.translate(90, f.y); fg.rotate(Math.max(-.5, Math.min(1.1, f.vy / 9)));
+    for (const p of f.pipes) {
+      drawPillar(p.x, 0, p.gy - GAP / 2, true); drawPillar(p.x, p.gy + GAP / 2, H - (p.gy + GAP / 2), false);
+      if (p.n === FLY_GOAL) { fg.fillStyle = "#fff"; fg.font = "700 13px 'Be Vietnam Pro', sans-serif"; fg.textAlign = "center"; fg.fillText("CỘT CUỐI 😈", p.x + PW / 2, p.gy); }
+    }
+    if (f.goal) drawGoal(f.goal.x);
+    fg.save(); fg.translate(BX, f.y); fg.rotate(Math.max(-.5, Math.min(1.1, f.vy / 9)));
     fg.beginPath(); fg.arc(0, 0, R, 0, 7); fg.closePath(); fg.save(); fg.clip();
     if (imgBird.complete && imgBird.naturalWidth) fg.drawImage(imgBird, -R, -R, R * 2, R * 2); else { fg.fillStyle = "#ffd166"; fg.fill(); }
     fg.restore(); fg.lineWidth = 3; fg.strokeStyle = "#fff"; fg.stroke(); fg.restore();
-    if (f.state === "ready") banner(fg, "Chạm để bay 🐦", `Qua ${FLY_GOAL} cột Nyan là thắng`);
+    if (f.warp) { fg.fillStyle = `rgba(255,255,255,${f.warp / 140})`; fg.fillRect(0, 0, W, H); banner(fg, "Đường tắt bí mật 🤫", "Bay thẳng về đích luôn!"); }
+    if (f.state === "ready") banner(fg, "Chạm để bay 🐦", `Qua ${FLY_GOAL} cột Nyan rồi về đích 🏁`);
     if (f.state === "over") banner(fg, "Đâm vào Nyan rồi 😆", "Chạm để chơi lại");
     if (f.state !== "won") flyRaf = requestAnimationFrame(flyLoop);
   }
