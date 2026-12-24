@@ -508,10 +508,12 @@ Món quà của eiu tối nay là đi ăn và đi ngắm siêu trăng với toi 
     }, k * 120);
     tone(196, audio().currentTime, .35, .2, "sawtooth"); tone(247, audio().currentTime + .15, .35, .2, "sawtooth");
     if (s.classList.contains("crazy")) { b.textContent = "Hụt rồi 😜"; jumpAway(e.clientX, e.clientY); return; }
+    // Lần 3 chỉ tính khi tìm ra ông sau người tuyết, bấm trúng ông không bao giờ tính
     if (state.santa >= 3) return;
+    if (state.santa === 2) { b.textContent = "Hụt rồi 😜"; return; }
     state.santa++; updateQuest();
     if (state.santa === 1) toast("🎅 Bắt được 1/3! Bấm thêm lần nữa nào");
-    if (state.santa === 2) { toast("🎅 Bắt được 2/3! Lần cuối khó lắm đấy 😈"); setTimeout(crazySleigh, 700); }
+    if (state.santa === 2) { crazySleigh(); toast("🎅 Bắt được 2/3! Lần cuối khó lắm đấy 😈"); }
   });
   setTimeout(launchSleigh, 2500);
 
