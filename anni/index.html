@@ -259,7 +259,7 @@
   .play { display: block; width: 100%; max-width: 380px; aspect-ratio: 2 / 3; margin: 10px auto 0; border-radius: 14px; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 16px 40px rgba(0,0,0,.4); }
   #fly, #pika { z-index: 13; }
   .pk-wrap { max-width: 460px; }
-  .pk-board { position: relative; width: min(440px, 96vw, 74vh); aspect-ratio: 10 / 12; margin: 8px auto 0; }
+  .pk-board { position: relative; width: min(460px, 98vw, 64vh); aspect-ratio: 7.7 / 8.7; margin: 8px auto 0; }
   .pk { position: absolute; padding: 1.5px; border: 0; background: none; cursor: pointer; transition: top .25s; }
   .pk img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; border: 2px solid #fff; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
   .pk.sel img { border-color: #ffd166; box-shadow: 0 0 0 3px #ffd166; transform: scale(1.06); }
@@ -329,7 +329,7 @@
   <div class="g-wrap pk-wrap">
     <div class="g-top">
       <button type="button" data-home>‹ Trang chủ</button>
-      <span>⏱ <b id="pkTime">7:00</b> · Cặp: <b id="pkLeft">0</b>/40</span>
+      <span>⏱ <b id="pkTime">5:00</b> · Cặp: <b id="pkLeft">0</b>/28</span>
     </div>
     <h2>Pikachu siêu khó</h2>
     <div class="g-msg" id="pkMsg"></div>
@@ -698,14 +698,18 @@
   }
 
   /* ===== Game 3: Pikachu siêu khó — nối 2 ô ảnh giống nhau bằng đường tối đa 2 lần rẽ =====
-     20 ảnh × 4 = 80 ô (8 cột × 10 hàng), ăn xong ô rơi xuống, có giờ, chỉ 3 lần đảo. */
-  const PK_ROWS = 10, PK_COLS = 8, PK_TYPES = 20, PK_TIME = 420, PK_SHUFFLES = 3;
+     14 ảnh × 4 = 56 ô (7 cột × 8 hàng), ăn xong ô rơi xuống, có giờ, chỉ 3 lần đảo. */
+  const PK_ROWS = 8, PK_COLS = 7, PK_TYPES = 14, PK_TIME = 300, PK_SHUFFLES = 3, PK_PAIRS = PK_TYPES * 2;
   const PK_IMG = Array.from({ length: PK_TYPES }, (_, i) => `pika/${i + 1}.jpg`);
   PK_IMG.forEach(s => { new Image().src = s; });
   let pk = null, pkTimer = 0;
   const pkBoard = $("pkBoard");
   // Lưới có viền trống bao quanh để đường nối đi vòng ra ngoài
   const GR = PK_ROWS + 2, GC = PK_COLS + 2;
+  // Viền trống vẽ mỏng (PB ô) để ô ảnh to hơn; tính toán đường nối vẫn dùng lưới đầy đủ
+  const PB = .35, TW = PK_COLS + 2 * PB, TH = PK_ROWS + 2 * PB;
+  const cx = c => c === 0 ? PB / 2 : c === GC - 1 ? TW - PB / 2 : PB + c - .5;
+  const cy = r => r === 0 ? PB / 2 : r === GR - 1 ? TH - PB / 2 : PB + r - .5;
   function startPika() {
     const deck = [];
     for (let t = 0; t < PK_TYPES; t++) for (let k = 0; k < 4; k++) deck.push(t + 1);
@@ -725,7 +729,7 @@
     const m = Math.floor(pk.time / 60), s = pk.time % 60;
     $("pkTime").textContent = `${m}:${String(s).padStart(2, "0")}`;
     $("pkTime").style.color = pk.time <= 30 ? "#ffd166" : "";
-    $("pkLeft").textContent = (80 - pk.left) / 2;
+    $("pkLeft").textContent = PK_PAIRS - pk.left / 2;
     $("pkShuffle").textContent = `🔀 Đảo (${pk.shuffles})`;
     $("pkShuffle").disabled = pk.shuffles <= 0 || pk.over;
   }
@@ -738,14 +742,14 @@
     }
   }
   function pkRender() {
-    const cw = 100 / GC, ch = 100 / GR;
+    const cw = 100 / TW, ch = 100 / TH;
     let html = "";
     for (let r = 1; r <= PK_ROWS; r++) for (let c = 1; c <= PK_COLS; c++) {
       const t = pk.g[r][c]; if (!t) continue;
       const sel = pk.sel && pk.sel[0] === r && pk.sel[1] === c ? " sel" : "";
-      html += `<button type="button" class="pk${sel}" data-r="${r}" data-c="${c}" style="left:${c * cw}%;top:${r * ch}%;width:${cw}%;height:${ch}%"><img src="${PK_IMG[t - 1]}" alt="" draggable="false"></button>`;
+      html += `<button type="button" class="pk${sel}" data-r="${r}" data-c="${c}" style="left:${(PB + c - 1) * cw}%;top:${(PB + r - 1) * ch}%;width:${cw}%;height:${ch}%"><img src="${PK_IMG[t - 1]}" alt="" draggable="false"></button>`;
     }
-    pkBoard.innerHTML = html + `<svg class="pk-line" viewBox="0 0 ${GC} ${GR}" preserveAspectRatio="none"><polyline id="pkLine" points="" /></svg>`;
+    pkBoard.innerHTML = html + `<svg class="pk-line" viewBox="0 0 ${TW} ${TH}" preserveAspectRatio="none"><polyline id="pkLine" points="" /></svg>`;
   }
   // Tìm đường nối (BFS theo số lần rẽ), trả về danh sách điểm gấp hoặc null
   function pkPath(a, b) {
@@ -807,7 +811,7 @@
       return;
     }
     pk.busy = true; b.classList.add("sel");
-    $("pkLine").setAttribute("points", path.map(([pr, pc]) => `${pc + .5},${pr + .5}`).join(" "));
+    $("pkLine").setAttribute("points", path.map(([pr, pc]) => `${cx(pc)},${cy(pr)}`).join(" "));
     const rect = b.getBoundingClientRect();
     for (let i = 0; i < 4; i++) setTimeout(() => heart(rect.left + rect.width / 2 + rand(-20, 20), rect.top), i * 50);
     setTimeout(() => {
@@ -816,7 +820,7 @@
       if (!pk.left) {
         pk.over = true; stopPika(); pkRender(); pkHud();
         const used = PK_TIME - pk.time;
-        setTimeout(() => complete("pika", `Đã nối hết <b>40</b> cặp trong <b>${Math.floor(used / 60)} phút ${used % 60} giây</b> 🏆<br>Pikachu siêu khó cũng không làm khó được đối tác!`), 300);
+        setTimeout(() => complete("pika", `Đã nối hết <b>${PK_PAIRS}</b> cặp trong <b>${Math.floor(used / 60)} phút ${used % 60} giây</b> 🏆<br>Pikachu siêu khó cũng không làm khó được đối tác!`), 300);
       } else {
         if (!pkHasMove()) { pkShuffle(true); $("pkMsg").textContent = "Hết đường nối, bàn tự đảo lại 🔀"; }
         pkRender(); pkHud();
