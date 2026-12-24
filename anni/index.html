@@ -193,6 +193,61 @@
   .confetti { position: fixed; z-index: 30; top: -20px; width: 9px; height: 14px; pointer-events: none; animation: fall linear forwards; }
   @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
 
+  /* ===== Trang chủ ===== */
+  .screen {
+    position: fixed; inset: 0; overflow-y: auto; color: #fff; padding: 28px 16px 40px;
+    background: radial-gradient(circle at 50% 30%, var(--bg2), var(--bg1) 75%);
+    transition: opacity .6s, visibility .6s;
+  }
+  .screen.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+  #home { z-index: 12; display: grid; place-items: center; }
+  .home-card { text-align: center; max-width: 440px; width: 100%; }
+  .home-card .badge { display: inline-block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; border: 1.5px solid #fff; border-radius: 99px; padding: 2px 12px; font-weight: 700; opacity: .85; }
+  .home-card h1 { font-size: 30px; margin: 10px 0 0; }
+  .home-card .sub { opacity: .75; font-size: 14px; margin-top: 2px; }
+  .polaroid {
+    background: #fff; padding: 10px 10px 46px; border-radius: 4px; position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,.5); margin: 26px auto 30px; transform: rotate(-3deg);
+    animation: polIn 1.1s cubic-bezier(.2,.9,.3,1.2) both;
+  }
+  .polaroid img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; }
+  .polaroid .cap { position: absolute; left: 0; right: 0; bottom: 6px; font-family: "Dancing Script", cursive; font-size: 26px; color: var(--rose); }
+  .polaroid::before { content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 26px; margin-left: -48px; background: rgba(255,226,140,.8); transform: rotate(2deg); }
+  @keyframes polIn { from { opacity: 0; transform: translateY(50px) rotate(-14deg) scale(.9); } }
+  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    font: inherit; font-weight: 700; font-size: 16px; border: 0; border-radius: 99px; padding: 12px 22px; cursor: pointer;
+    background: var(--rose); color: #fff; box-shadow: 0 8px 24px rgba(224,69,123,.4); transition: transform .15s;
+  }
+  .btn.alt { background: #fff; color: var(--rose); }
+  .btn:hover { transform: scale(1.05); }
+  .btn:active { transform: scale(.95); }
+
+  /* ===== Trò chơi lật thẻ ===== */
+  #game { z-index: 13; }
+  .g-wrap { max-width: 440px; margin: 0 auto; text-align: center; }
+  .g-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  .g-top button { background: none; border: 0; color: #fff; font: inherit; opacity: .8; cursor: pointer; padding: 4px 0; }
+  .g-wrap h2 { color: #fff; justify-content: center; margin: 14px 0 4px; }
+  .g-wrap h2::after { display: none; }
+  .g-msg { min-height: 26px; font-size: 15px; opacity: .9; }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; perspective: 800px; }
+  .card { aspect-ratio: 3 / 4; position: relative; cursor: pointer; transform-style: preserve-3d; transition: transform .45s; }
+  .card.flip, .card.done { transform: rotateY(180deg); }
+  .card .f, .card .b { position: absolute; inset: 0; border-radius: 12px; display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .card .b { background: repeating-linear-gradient(45deg, var(--rose) 0 10px, #ea6493 10px 20px); border: 3px solid #fff; font-size: 22px; }
+  .card .f { background: var(--paper); transform: rotateY(180deg); font-size: 34px; }
+  .card.done .f { box-shadow: inset 0 0 0 3px var(--gold); animation: okPop .5s; }
+  @keyframes okPop { 50% { transform: rotateY(180deg) scale(1.15); } }
+  #win { position: fixed; inset: 0; z-index: 14; display: grid; place-items: center; background: rgba(20,8,20,.6); padding: 16px; transition: opacity .4s, visibility .4s; }
+  #win.gone { opacity: 0; visibility: hidden; }
+  .win-box { background: var(--paper); color: var(--ink); border-radius: 14px; padding: 28px 22px 24px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .win-box .stamp { position: static; margin: 0 auto 14px; }
+  .win-box p { margin: 0 0 18px; }
+  .win-box .btn.alt { box-shadow: inset 0 0 0 1.5px var(--rose); }
+  .end .btns { margin-top: 14px; }
+  .end .btn { font-size: 14px; padding: 8px 16px; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
@@ -201,6 +256,45 @@
 <body class="locked">
 <canvas id="snow"></canvas>
 <div id="floaters"></div>
+
+<div id="home" class="screen">
+  <div class="home-card">
+    <span class="badge">Kỳ báo cáo kỉ niệm · 27.12</span>
+    <h1>Bát Nin 🤝 Đôn Ngạt</h1>
+    <div class="sub">Hfam &amp; Nyan - chan</div>
+    <div class="polaroid">
+      <img src="couple.jpg" alt="Hfam và Nyan đội mũ vàng">
+      <div class="cap">hai bé mũ vàng 💛</div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="goLetter" type="button">📩 Mở công văn</button>
+      <button class="btn alt" id="goGame" type="button">🎮 Chơi game</button>
+    </div>
+  </div>
+</div>
+
+<div id="game" class="screen gone">
+  <div class="g-wrap">
+    <div class="g-top">
+      <button type="button" data-home>‹ Trang chủ</button>
+      <span>Lượt: <b id="moves">0</b> · Cặp: <b id="found">0</b>/8</span>
+    </div>
+    <h2>Ghép cặp báo cáo</h2>
+    <div class="g-msg" id="gmsg">Lật 2 thẻ giống nhau để duyệt từng mục báo cáo</div>
+    <div class="board" id="board"></div>
+  </div>
+</div>
+
+<div id="win" class="gone">
+  <div class="win-box">
+    <div class="stamp show">ĐẠT CHUẨN<br>💗<br>ĐỐI TÁC<br>UY TÍN</div>
+    <p id="winText"></p>
+    <div class="btns">
+      <button class="btn" id="winLetter" type="button">📩 Đọc công văn</button>
+      <button class="btn alt" id="again" type="button">Chơi lại</button>
+    </div>
+  </div>
+</div>
 
 <div id="intro">
   <div class="stage">
@@ -264,7 +358,12 @@
       </div>
     </div>
   </article>
-  <div class="end">Bấm vào bất cứ đâu để thả tim 💕</div>
+  <div class="end">Bấm vào bất cứ đâu để thả tim 💕
+    <div class="btns">
+      <button class="btn alt" type="button" data-home>🏠 Trang chủ</button>
+      <button class="btn" type="button" data-game>🎮 Chơi game</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -302,7 +401,67 @@
     if (opened) return; opened = true; clearTimeout(typingTimer);
     $("intro").classList.add("gone"); document.body.classList.remove("locked"); startLetter();
   });
-  setTimeout(typeLines, 500);
+
+  /* ===== Trang chủ: mở công văn hoặc chơi game ===== */
+  let started = false;
+  const hide = id => $(id).classList.add("gone"), show = id => $(id).classList.remove("gone");
+  function goLetter() {
+    hide("home"); hide("game"); hide("win");
+    if (!started) { started = true; setTimeout(typeLines, 600); }
+  }
+  function goHome() { hide("game"); hide("win"); show("home"); scrollTo(0, 0); }
+  function goGame() { hide("home"); hide("win"); show("game"); newGame(); }
+  $("goLetter").addEventListener("click", goLetter);
+  $("winLetter").addEventListener("click", goLetter);
+  $("goGame").addEventListener("click", goGame);
+  $("again").addEventListener("click", goGame);
+  document.querySelectorAll("[data-home]").forEach(b => b.addEventListener("click", goHome));
+  document.querySelectorAll("[data-game]").forEach(b => b.addEventListener("click", goGame));
+
+  /* ===== Trò chơi: ghép 8 cặp mục báo cáo ===== */
+  const PAIRS = [
+    ["🥶", "Mùa đông lạnh, rất cần skinship"],
+    ["⏳", "Gặp nhiều mà vẫn thấy ngắn"],
+    ["🔥", "Đã cải thiện trong 2 tuần gần đây"],
+    ["🌧️", "Bớt stress, hài hước trở lại"],
+    ["🏡", "Đã về Bát Nin thăm nhà ⭐"],
+    ["🤪", "Nyan ngày càng bựa"],
+    ["🚽", "Báo cáo đều đặn, gud 👍"],
+    ["🎄", "Noel này đi cùng nhau"]
+  ];
+  let first = null, lock = false, moves = 0, found = 0;
+  function newGame() {
+    const deck = [...PAIRS.keys(), ...PAIRS.keys()];
+    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    $("board").innerHTML = deck.map(k => `<div class="card" data-k="${k}"><div class="b">💗</div><div class="f">${PAIRS[k][0]}</div></div>`).join("");
+    first = null; lock = false; moves = 0; found = 0;
+    $("moves").textContent = 0; $("found").textContent = 0;
+    $("gmsg").textContent = "Lật 2 thẻ giống nhau để duyệt từng mục báo cáo";
+  }
+  $("board").addEventListener("click", e => {
+    const card = e.target.closest(".card");
+    if (!card || lock || card === first || card.classList.contains("flip") || card.classList.contains("done")) return;
+    card.classList.add("flip");
+    if (!first) { first = card; return; }
+    $("moves").textContent = ++moves;
+    const a = first; first = null;
+    if (a.dataset.k === card.dataset.k) {
+      a.classList.add("done"); card.classList.add("done");
+      $("found").textContent = ++found;
+      $("gmsg").textContent = "✔ " + PAIRS[card.dataset.k][1];
+      const r = card.getBoundingClientRect();
+      for (let i = 0; i < 6; i++) setTimeout(() => heart(r.left + r.width / 2 + rand(-30, 30), r.top), i * 60);
+      if (found === PAIRS.length) setTimeout(win, 700);
+    } else {
+      lock = true;
+      setTimeout(() => { a.classList.remove("flip"); card.classList.remove("flip"); lock = false; }, 800);
+    }
+  });
+  function win() {
+    const rank = moves <= 12 ? "Xuất sắc 🏆" : moves <= 18 ? "Tốt 👍" : "Đạt yêu cầu 😆";
+    $("winText").innerHTML = `Đối tác Đôn Ngạt đã duyệt đủ <b>8/8</b> mục báo cáo sau <b>${moves}</b> lượt.<br>Xếp loại: <b>${rank}</b>`;
+    show("win"); confetti(90);
+  }
 
   /* ===== Hiện lá thư: từng đoạn hiện ra khi cuộn tới ===== */
   function startLetter() {
