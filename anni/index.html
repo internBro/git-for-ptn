@@ -245,6 +245,8 @@
   .win-box .stamp { position: static; margin: 0 auto 14px; }
   .win-box p { margin: 0 0 18px; }
   .win-box .btn.alt { box-shadow: inset 0 0 0 1.5px var(--rose); }
+  .lock-msg { margin-top: 14px; font-size: 14px; opacity: .8; min-height: 22px; }
+  .lock-msg.warn { opacity: 1; color: #ffd166; font-weight: 600; animation: shake .35s; }
   .end .btns { margin-top: 14px; }
   .end .btn { font-size: 14px; padding: 8px 16px; }
 
@@ -267,9 +269,10 @@
       <div class="cap">hai bé mũ vàng 💛</div>
     </div>
     <div class="btns">
-      <button class="btn" id="goLetter" type="button">📩 Mở công văn</button>
-      <button class="btn alt" id="goGame" type="button">🎮 Chơi game</button>
+      <button class="btn" id="goGame" type="button">🎮 Chơi game</button>
+      <button class="btn alt" id="goLetter" type="button">🔒 Công văn đang khóa</button>
     </div>
+    <div class="lock-msg" id="lockMsg">Thắng game ghép cặp để mở khóa công văn 🔑</div>
   </div>
 </div>
 
@@ -405,7 +408,21 @@
   /* ===== Trang chủ: mở công văn hoặc chơi game ===== */
   let started = false;
   const hide = id => $(id).classList.add("gone"), show = id => $(id).classList.remove("gone");
+  /* Lá thư bị khóa: phải thắng game mới mở được (nhớ trên máy để lần sau khỏi chơi lại) */
+  let unlocked = false;
+  try { unlocked = localStorage.getItem("anniUnlocked") === "1"; } catch (e) {}
+  function refreshLock() {
+    $("goLetter").textContent = unlocked ? "📩 Mở công văn" : "🔒 Công văn đang khóa";
+    $("lockMsg").textContent = unlocked ? "Công văn đã mở khóa 🔓" : "Thắng game ghép cặp để mở khóa công văn 🔑";
+  }
+  refreshLock();
   function goLetter() {
+    if (!unlocked) {
+      const m = $("lockMsg");
+      m.textContent = "Chưa thắng game thì không được đọc nha 😤 Chơi đi!";
+      m.classList.remove("warn"); void m.offsetWidth; m.classList.add("warn");
+      return;
+    }
     hide("home"); hide("game"); hide("win");
     if (!started) { started = true; setTimeout(typeLines, 600); }
   }
@@ -460,6 +477,9 @@
   function win() {
     const rank = moves <= 12 ? "Xuất sắc 🏆" : moves <= 18 ? "Tốt 👍" : "Đạt yêu cầu 😆";
     $("winText").innerHTML = `Đối tác Đôn Ngạt đã duyệt đủ <b>8/8</b> mục báo cáo sau <b>${moves}</b> lượt.<br>Xếp loại: <b>${rank}</b>`;
+    $("winText").innerHTML += "<br><br>🔓 <b>Công văn đã được mở khóa!</b>";
+    unlocked = true; try { localStorage.setItem("anniUnlocked", "1"); } catch (e) {}
+    refreshLock();
     show("win"); confetti(90);
   }
 
