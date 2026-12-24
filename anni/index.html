@@ -558,7 +558,7 @@
     m.globalCompositeOperation = "destination-out"; m.beginPath(); m.arc(37, 25, MOON_R - 2, 0, 7); m.fill(); }
   let fly = null, flyRaf = 0, flyLast = 0;
   function startFly() {
-    fly = { y: H / 2, vy: 0, pipes: [], made: 0, score: 0, state: "ready", t: 0, overAt: 0, goal: null, secret: false, warp: 0, moon: 0 };
+    fly = { y: H / 2, vy: 0, pipes: [], made: 0, score: 0, state: "ready", t: 0, overAt: 0, goal: null, secret: false, warp: 0, moon: 0, moonA: 1 };
     $("flyScore").textContent = 0; flyLast = 0;
     cancelAnimationFrame(flyRaf); flyRaf = requestAnimationFrame(flyLoop);
   }
@@ -663,8 +663,12 @@
       if (p.n === FLY_GOAL) { fg.fillStyle = "#fff"; fg.font = "700 13px 'Be Vietnam Pro', sans-serif"; fg.textAlign = "center"; fg.fillText("CỘT CUỐI 😈", p.x + PW / 2, p.gy); }
     }
     // Mặt trăng khuyết ở góc trên (trông như đồ trang trí)
-    fg.save(); fg.shadowColor = "rgba(255,233,168,.9)"; fg.shadowBlur = 16 + f.moon / 2;
-    fg.drawImage(moonImg, MOON_X - 30, MOON_Y - 30); fg.restore();
+    // Qua cột 1 thì trăng mờ dần rồi biến mất
+    if (f.score > 0) f.moonA = Math.max(0, f.moonA - .03 * k);
+    if (f.moonA > 0) {
+      fg.save(); fg.globalAlpha = f.moonA; fg.shadowColor = "rgba(255,233,168,.9)"; fg.shadowBlur = 16 + f.moon / 2;
+      fg.drawImage(moonImg, MOON_X - 30, MOON_Y - 30); fg.restore();
+    }
     if (f.goal) drawGoal(f.goal.x);
     fg.save(); fg.translate(BX, f.y); fg.rotate(Math.max(-.5, Math.min(1.1, f.vy / 9)));
     fg.beginPath(); fg.arc(0, 0, R, 0, 7); fg.closePath(); fg.save(); fg.clip();
