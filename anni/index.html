@@ -329,7 +329,7 @@
   <div class="g-wrap pk-wrap">
     <div class="g-top">
       <button type="button" data-home>‹ Trang chủ</button>
-      <span>⏱ <b id="pkTime">5:00</b> · Cặp: <b id="pkLeft">0</b>/28</span>
+      <span>Màn <b id="pkRound">1</b>/3 · ⏱ <b id="pkTime">3:30</b> · <b id="pkLeft">0</b>/28</span>
     </div>
     <h2>Pikachu siêu khó</h2>
     <div class="g-msg" id="pkMsg"></div>
@@ -698,8 +698,9 @@
   }
 
   /* ===== Game 3: Pikachu siêu khó — nối 2 ô ảnh giống nhau bằng đường tối đa 2 lần rẽ =====
-     14 ảnh × 4 = 56 ô (7 cột × 8 hàng), ăn xong ô rơi xuống, có giờ, chỉ 3 lần đảo. */
-  const PK_ROWS = 8, PK_COLS = 7, PK_TYPES = 14, PK_TIME = 300, PK_SHUFFLES = 3, PK_PAIRS = PK_TYPES * 2;
+     14 ảnh × 4 = 56 ô (7 cột × 8 hàng), 3 màn mỗi màn ô dồn một kiểu, chung 1 đồng hồ, chỉ 3 lần đảo. */
+  const PK_ROWS = 8, PK_COLS = 7, PK_TYPES = 14, PK_TIME = 210, PK_SHUFFLES = 3, PK_PAIRS = PK_TYPES * 2, PK_ROUNDS = 3;
+  const PK_RULE = ["", "Màn 1: ăn xong các ô rơi xuống ⬇️", "Màn 2: ăn xong các ô dồn sang trái ⬅️", "Màn 3: ăn xong các ô dồn vào giữa ↔️"];
   const PK_IMG = Array.from({ length: PK_TYPES }, (_, i) => `pika/${i + 1}.jpg`);
   PK_IMG.forEach(s => { new Image().src = s; });
   let pk = null, pkTimer = 0;
@@ -711,17 +712,22 @@
   const cx = c => c === 0 ? PB / 2 : c === GC - 1 ? TW - PB / 2 : PB + c - .5;
   const cy = r => r === 0 ? PB / 2 : r === GR - 1 ? TH - PB / 2 : PB + r - .5;
   function startPika() {
+    pk = { g: null, sel: null, left: 0, time: PK_TIME, shuffles: PK_SHUFFLES, busy: false, over: false, round: 0 };
+    pkNextRound();
+    clearInterval(pkTimer); pkTimer = setInterval(pkTick, 1000);
+  }
+  function pkNextRound() {
+    pk.round++;
     const deck = [];
     for (let t = 0; t < PK_TYPES; t++) for (let k = 0; k < 4; k++) deck.push(t + 1);
     shuffleArr(deck);
     const g = Array.from({ length: GR }, () => new Array(GC).fill(0));
     let i = 0;
     for (let r = 1; r <= PK_ROWS; r++) for (let c = 1; c <= PK_COLS; c++) g[r][c] = deck[i++];
-    pk = { g, sel: null, left: deck.length, time: PK_TIME, shuffles: PK_SHUFFLES, busy: false, over: false };
+    pk.g = g; pk.sel = null; pk.left = deck.length;
     if (!pkHasMove()) pkShuffle(true);
     pkRender(); pkHud();
-    $("pkMsg").textContent = "Chạm 2 ô ảnh giống nhau, nối được bằng đường gấp tối đa 2 lần";
-    clearInterval(pkTimer); pkTimer = setInterval(pkTick, 1000);
+    $("pkMsg").textContent = PK_RULE[pk.round];
   }
   function stopPika() { clearInterval(pkTimer); pkTimer = 0; }
   function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -730,6 +736,7 @@
     $("pkTime").textContent = `${m}:${String(s).padStart(2, "0")}`;
     $("pkTime").style.color = pk.time <= 30 ? "#ffd166" : "";
     $("pkLeft").textContent = PK_PAIRS - pk.left / 2;
+    $("pkRound").textContent = pk.round;
     $("pkShuffle").textContent = `🔀 Đảo (${pk.shuffles})`;
     $("pkShuffle").disabled = pk.shuffles <= 0 || pk.over;
   }
@@ -788,12 +795,23 @@
     if (!free) pk.shuffles--;
     pk.sel = null;
   }
-  // Ăn xong thì các ô trong cột rơi xuống
+  // Ăn xong thì dồn ô: màn 1 rơi xuống, màn 2 dồn trái, màn 3 dồn vào giữa
+  function pkPack(cells) {
+    // cells: danh sách [r,c] theo thứ tự dồn tới; giữ thứ tự các ô còn lại
+    const vals = cells.map(([r, c]) => pk.g[r][c]).filter(Boolean);
+    cells.forEach(([r, c], i) => { pk.g[r][c] = vals[i] || 0; });
+  }
   function pkGravity() {
-    for (let c = 1; c <= PK_COLS; c++) {
-      const col = [];
-      for (let r = PK_ROWS; r >= 1; r--) if (pk.g[r][c]) col.push(pk.g[r][c]);
-      for (let r = PK_ROWS, i = 0; r >= 1; r--, i++) pk.g[r][c] = col[i] || 0;
+    if (pk.round === 1) {
+      for (let c = 1; c <= PK_COLS; c++) pkPack(Array.from({ length: PK_ROWS }, (_, i) => [PK_ROWS - i, c]));
+    } else if (pk.round === 2) {
+      for (let r = 1; r <= PK_ROWS; r++) pkPack(Array.from({ length: PK_COLS }, (_, i) => [r, i + 1]));
+    } else {
+      const mid = Math.ceil(PK_COLS / 2);
+      for (let r = 1; r <= PK_ROWS; r++) {
+        pkPack(Array.from({ length: mid }, (_, i) => [r, mid - i]));
+        pkPack(Array.from({ length: PK_COLS - mid }, (_, i) => [r, mid + 1 + i]));
+      }
     }
   }
   pkBoard.addEventListener("click", e => {
@@ -817,10 +835,13 @@
     setTimeout(() => {
       pk.g[sr][sc] = 0; pk.g[r][c] = 0; pk.left -= 2; pk.sel = null;
       pkGravity();
-      if (!pk.left) {
+      if (!pk.left && pk.round < PK_ROUNDS) {
+        pkNextRound(); confetti(40);
+        $("pkMsg").innerHTML = "✅ Xong màn " + (pk.round - 1) + "! " + PK_RULE[pk.round];
+      } else if (!pk.left) {
         pk.over = true; stopPika(); pkRender(); pkHud();
         const used = PK_TIME - pk.time;
-        setTimeout(() => complete("pika", `Đã nối hết <b>${PK_PAIRS}</b> cặp trong <b>${Math.floor(used / 60)} phút ${used % 60} giây</b> 🏆<br>Pikachu siêu khó cũng không làm khó được đối tác!`), 300);
+        setTimeout(() => complete("pika", `Đã phá đảo cả <b>3 màn</b> pikachu, còn dư <b>${Math.floor(pk.time / 60)} phút ${pk.time % 60} giây</b> 🏆<br>Pikachu siêu khó cũng không làm khó được đối tác!`), 300);
       } else {
         if (!pkHasMove()) { pkShuffle(true); $("pkMsg").textContent = "Hết đường nối, bàn tự đảo lại 🔀"; }
         pkRender(); pkHud();
