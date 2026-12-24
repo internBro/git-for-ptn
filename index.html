@@ -420,8 +420,8 @@ Món quà của eiu tối nay là đi ăn và đi ngắm siêu trăng với toi 
   $("closeCard").addEventListener("click", closeCard);
   $("overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeCard(); });
 
-  /* Ông già Noel: lần 1 bay chậm, lần 2 bay nhanh,
-     lần 3 nhảy lung tung + né chuột (không bắt được), rồi trốn sau người tuyết */
+  /* Ông già Noel: click 1 và 2 bắt luôn trong cùng một lượt bay (dễ),
+     click thứ 2 xong là ông nhảy lung tung + né chuột ngay, rồi trốn sau người tuyết (lần 3) */
   let crazyTimer, hideTimer, dodges = 0, hideClicks = 0;
   function launchSleigh() {
     const s = $("sleigh");
@@ -432,7 +432,7 @@ Món quà của eiu tối nay là đi ăn và đi ngắm siêu trăng với toi 
     s.classList.add("fly");
   }
   function crazySleigh() {
-    const s = $("sleigh");
+    const s = $("sleigh"); if (s.classList.contains("crazy")) return;
     s.classList.remove("fly"); s.dataset.caught = ""; s.style.animationDuration = "";
     s.style.left = "-200px"; s.style.top = "20vh"; s.classList.add("crazy");
     dodges = 0;
@@ -508,10 +508,10 @@ Món quà của eiu tối nay là đi ăn và đi ngắm siêu trăng với toi 
     }, k * 120);
     tone(196, audio().currentTime, .35, .2, "sawtooth"); tone(247, audio().currentTime + .15, .35, .2, "sawtooth");
     if (s.classList.contains("crazy")) { b.textContent = "Hụt rồi 😜"; jumpAway(e.clientX, e.clientY); return; }
-    if (s.dataset.caught) return;
-    s.dataset.caught = "1"; state.santa = Math.min(3, state.santa + 1); updateQuest();
-    if (state.santa === 1) toast("🎅 Bắt được 1/3! Lần sau ông bay nhanh hơn đấy");
-    if (state.santa === 2) toast("🎅 Bắt được 2/3! Lần cuối sẽ khó lắm 😈");
+    if (state.santa >= 3) return;
+    state.santa++; updateQuest();
+    if (state.santa === 1) toast("🎅 Bắt được 1/3! Bấm thêm lần nữa nào");
+    if (state.santa === 2) { toast("🎅 Bắt được 2/3! Lần cuối khó lắm đấy 😈"); setTimeout(crazySleigh, 700); }
   });
   setTimeout(launchSleigh, 2500);
 
