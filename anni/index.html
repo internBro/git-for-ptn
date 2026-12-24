@@ -550,18 +550,21 @@
   /* ===== Game 2: Hfam bay qua 10 cột Nyan rồi về đích (ảnh Nyan) =====
      Cột 10 nhảy lên xuống cho khó. Mẹo: đang ở trong khe cột 1 mà bay thẳng lên cột trên là chui đường tắt về đích. */
   const flyCv = $("flyCv"), fg = setupCanvas(flyCv);
-  const FLY_GOAL = 10, PW = 70, GAP = 185, LAST_GAP = 185, GATE_W = 42, GATE_H = 76, GATE_Y = 34, SPACING = 215, SPEED = 2.2, GRAV = .3, FLAP = -6.4, R = 22, BX = 90;
+  const FLY_GOAL = 10, PW = 70, GAP = 185, LAST_GAP = 185, MOON_X = 96, MOON_Y = 34, MOON_R = 17, SPACING = 215, SPEED = 2.2, GRAV = .3, FLAP = -6.4, R = 22, BX = 90;
   const imgGoal = new Image(); imgGoal.src = "cards/8.jpg";
+  // Trăng khuyết vẽ sẵn một lần (phần khuyết trong suốt)
+  const moonImg = document.createElement("canvas"); moonImg.width = moonImg.height = 60;
+  { const m = moonImg.getContext("2d"); m.fillStyle = "#ffe9a8"; m.beginPath(); m.arc(30, 30, MOON_R, 0, 7); m.fill();
+    m.globalCompositeOperation = "destination-out"; m.beginPath(); m.arc(37, 25, MOON_R - 2, 0, 7); m.fill(); }
   let fly = null, flyRaf = 0, flyLast = 0;
   function startFly() {
-    fly = { y: H / 2, vy: 0, pipes: [], made: 0, score: 0, state: "ready", t: 0, overAt: 0, goal: null, secret: false, warp: 0, gate: null };
+    fly = { y: H / 2, vy: 0, pipes: [], made: 0, score: 0, state: "ready", t: 0, overAt: 0, goal: null, secret: false, warp: 0, moon: 0 };
     $("flyScore").textContent = 0; flyLast = 0;
     cancelAnimationFrame(flyRaf); flyRaf = requestAnimationFrame(flyLoop);
   }
   function stopFly() { cancelAnimationFrame(flyRaf); flyRaf = 0; }
   function addPipe(x) {
     fly.made++;
-    if (fly.made === 1) fly.gate = { x: x - 105 };
     const gap = fly.made === FLY_GOAL ? LAST_GAP : GAP;
     fly.pipes.push({ x, n: fly.made, gap, gy: rand(90 + gap / 2, H - 70 - gap / 2), base: H / 2, passed: false });
   }
@@ -604,7 +607,7 @@
   }
   function warpToGoal(f) {
     // Đường tắt: xoá hết cột, đích hiện ra ngay trước mặt
-    f.secret = true; f.pipes = []; f.gate = null; f.goal = { x: W + 10 }; f.y = H / 2; f.vy = FLAP / 2; f.warp = 70;
+    f.secret = true; f.pipes = []; f.goal = { x: W + 10 }; f.y = H / 2; f.vy = FLAP / 2; f.warp = 70;
     confetti(40);
   }
   function hitPipe(p) {
@@ -645,12 +648,9 @@
       }
       if (f.y + R > H) { f.y = H - R; f.state = "over"; f.overAt = now; }
       if (f.y - R < 0) { f.y = R; f.vy = 0; }
-      // Cổng bí mật trước cột 1: bay xuyên qua là về thẳng đích
-      if (f.gate) {
-        f.gate.x -= SPEED * k;
-        const inGate = BX > f.gate.x + 6 && BX < f.gate.x + GATE_W - 6 && f.y > GATE_Y + 4 && f.y < GATE_Y + GATE_H;
-        if (!f.secret && inGate) warpToGoal(f);
-        else if (f.gate.x + GATE_W < 0) f.gate = null;
+      // Mặt trăng góc trên: chưa qua cột 1 mà bay lên chạm trăng khoảng nửa giây là về thẳng đích
+      if (!f.secret && f.score === 0 && Math.hypot(BX - MOON_X, f.y - MOON_Y) < R + MOON_R - 4) {
+        f.moon += k; if (f.moon > 28) warpToGoal(f);
       }
     } else if (f.state === "ready") f.y = H / 2 + Math.sin(f.t / 12) * 8;
 
@@ -662,16 +662,9 @@
       drawPillar(p.x, 0, p.gy - p.gap / 2, true); drawPillar(p.x, p.gy + p.gap / 2, H - (p.gy + p.gap / 2), false);
       if (p.n === FLY_GOAL) { fg.fillStyle = "#fff"; fg.font = "700 13px 'Be Vietnam Pro', sans-serif"; fg.textAlign = "center"; fg.fillText("CỘT CUỐI 😈", p.x + PW / 2, p.gy); }
     }
-    if (f.gate) {
-      const g = f.gate, a = .38 + Math.sin(f.t / 10) * .12;
-      fg.save(); fg.globalAlpha = a; fg.strokeStyle = "#fff"; fg.lineWidth = 4; fg.lineCap = "round";
-      fg.beginPath();
-      fg.moveTo(g.x, GATE_Y + GATE_H); fg.lineTo(g.x, GATE_Y + GATE_W / 2);
-      fg.arc(g.x + GATE_W / 2, GATE_Y + GATE_W / 2, GATE_W / 2, Math.PI, 0);
-      fg.lineTo(g.x + GATE_W, GATE_Y + GATE_H); fg.stroke();
-      fg.globalAlpha = a * .35; fg.fillStyle = "#fff"; fg.fill();
-      fg.restore();
-    }
+    // Mặt trăng khuyết ở góc trên (trông như đồ trang trí)
+    fg.save(); fg.shadowColor = "rgba(255,233,168,.9)"; fg.shadowBlur = 16 + f.moon / 2;
+    fg.drawImage(moonImg, MOON_X - 30, MOON_Y - 30); fg.restore();
     if (f.goal) drawGoal(f.goal.x);
     fg.save(); fg.translate(BX, f.y); fg.rotate(Math.max(-.5, Math.min(1.1, f.vy / 9)));
     fg.beginPath(); fg.arc(0, 0, R, 0, 7); fg.closePath(); fg.save(); fg.clip();
