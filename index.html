@@ -527,10 +527,17 @@ Món quà của eiu tối nay là đi ăn và đi ngắm siêu trăng với toi 
   }
 
   /* Lá thư: khóa cho tới khi bắt đủ 3 lần */
+  /* Báo cho Hfam qua app ntfy (đăng ký kênh NTFY_TOPIC) khi thư được mở, mỗi máy báo 1 lần */
+  const NTFY_TOPIC = "hfam-xmas-6f287907fb3e";
+  function notifyOpened() {
+    try { if (localStorage.getItem("xmasNotified")) return; localStorage.setItem("xmasNotified", "1"); } catch (e) {}
+    const q = "?title=" + encodeURIComponent("💌 Thư Giáng sinh đã được mở") + "&tags=christmas_tree";
+    fetch("https://ntfy.sh/" + NTFY_TOPIC + q, { method: "POST", body: TO + " vừa mở thư lúc " + new Date().toLocaleTimeString("vi-VN"), keepalive: true }).catch(() => {});
+  }
   function openLetter() {
     const l = $("letter");
     if (l.classList.contains("open")) { openCard(); return; }
-    l.classList.add("open"); ding(880, .1);
+    l.classList.add("open"); ding(880, .1); notifyOpened();
     setTimeout(openCard, 600);
   }
   $("letter").addEventListener("click", e => {
