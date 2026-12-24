@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Báo cáo kỉ niệm</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Pangolin&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg1: #2b1630; --bg2: #5a1f3d;
@@ -31,8 +31,8 @@
   .floater { position: absolute; bottom: -40px; opacity: .35; animation: floatUp linear forwards; }
   @keyframes floatUp {
     0% { transform: translate(0, 0) rotate(0); }
-    50% { transform: translate(30px, -55vh) rotate(20deg); }
-    100% { transform: translate(-20px, -115vh) rotate(-10deg); opacity: 0; }
+    50% { transform: translate(30px, -55cqh) rotate(20deg); }
+    100% { transform: translate(-20px, -115cqh) rotate(-10deg); opacity: 0; }
   }
 
   /* ===== Màn mở đầu ===== */
@@ -47,10 +47,10 @@
   .typing .cursor { display: inline-block; width: 2px; height: 1.1em; background: #fff; vertical-align: -2px; margin-left: 2px; animation: blink .8s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 
-  .env-wrap { perspective: 900px; margin: 18px auto 22px; width: 260px; height: 175px; opacity: 0; transform: translateY(-120vh); }
+  .env-wrap { perspective: 900px; margin: 18px auto 22px; width: 260px; height: 175px; opacity: 0; transform: translateY(-120cqh); }
   .env-wrap.drop { animation: drop 1s cubic-bezier(.2,.9,.3,1.25) forwards; }
   .env-wrap.idle .env { animation: bob 2.6s ease-in-out infinite; }
-  @keyframes drop { 0% { opacity: 1; transform: translateY(-120vh) rotate(-12deg); } 100% { opacity: 1; transform: none; } }
+  @keyframes drop { 0% { opacity: 1; transform: translateY(-120cqh) rotate(-12deg); } 100% { opacity: 1; transform: none; } }
   @keyframes bob { 50% { transform: translateY(-10px) rotate(1.5deg); } }
 
   .env { position: relative; width: 100%; height: 100%; cursor: pointer; transform-style: preserve-3d; }
@@ -91,7 +91,9 @@
   .skip { position: fixed; right: 16px; bottom: 16px; color: #fff; opacity: .5; font-size: 13px; background: none; border: 0; cursor: pointer; font: inherit; }
 
   /* ===== Lá thư ===== */
-  .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 40px 16px 60px; }
+  .wrap { position: absolute; inset: 0; z-index: 1; overflow-y: auto; scrollbar-width: none; padding: 62px 14px 40px; }
+  .wrap::-webkit-scrollbar { display: none; }
+  body.locked .wrap { overflow: hidden; }
   .paper {
     background: var(--paper); border-radius: 6px; padding: 40px 36px 48px;
     box-shadow: 0 30px 80px rgba(0,0,0,.45); position: relative;
@@ -191,7 +193,7 @@
   .heart { position: fixed; z-index: 20; pointer-events: none; font-size: 22px; animation: rise 1.6s ease-out forwards; }
   @keyframes rise { to { transform: translate(var(--dx, 0), -160px) scale(1.4) rotate(var(--rot, 0)); opacity: 0; } }
   .confetti { position: fixed; z-index: 30; top: -20px; width: 9px; height: 14px; pointer-events: none; animation: fall linear forwards; }
-  @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
+  @keyframes fall { to { transform: translate(var(--dx), 110cqh) rotate(var(--rot)); } }
 
   /* ===== Trang chủ ===== */
   .screen {
@@ -207,7 +209,7 @@
   .home-card .sub { opacity: .75; font-size: 14px; margin-top: 2px; }
   .polaroid {
     background: #fff; padding: 10px 10px 46px; border-radius: 4px; position: relative;
-    box-shadow: 0 24px 60px rgba(0,0,0,.5); margin: 26px auto 30px; transform: rotate(-3deg); max-width: min(320px, 40vh);
+    box-shadow: 0 24px 60px rgba(0,0,0,.5); margin: 26px auto 30px; transform: rotate(-3deg); max-width: min(230px, 32cqh);
     animation: polIn 1.1s cubic-bezier(.2,.9,.3,1.2) both;
   }
   .polaroid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 2px; }
@@ -259,7 +261,7 @@
   .play { display: block; width: 100%; max-width: 380px; aspect-ratio: 2 / 3; margin: 10px auto 0; border-radius: 14px; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 16px 40px rgba(0,0,0,.4); }
   #fly, #pika { z-index: 13; }
   .pk-wrap { max-width: 460px; }
-  .pk-board { position: relative; width: min(460px, 98vw, 64vh); aspect-ratio: 7.7 / 8.7; margin: 8px auto 0; }
+  .pk-board { position: relative; width: min(460px, 100%, 60cqh); aspect-ratio: 7.7 / 8.7; margin: 8px auto 0; }
   .pk { position: absolute; padding: 1.5px; border: 0; background: none; cursor: pointer; transition: top .25s; }
   .pk img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; border: 2px solid #fff; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
   .pk.sel img { border-color: #ffd166; box-shadow: 0 0 0 3px #ffd166; transform: scale(1.06); }
@@ -274,12 +276,215 @@
   .end .btns { margin-top: 14px; }
   .end .btn { font-size: 14px; padding: 8px 16px; }
 
+  /* ===================== ĐIỆN THOẠI INDIE ===================== */
+  :root { --k: #231c19; --hand: "Pangolin", "Be Vietnam Pro", cursive; }
+  body {
+    min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; overflow: hidden;
+    background: radial-gradient(#e3c3b8 1.3px, transparent 1.5px) 0 0 / 22px 22px, #f6e6dc;
+  }
+  body.shake { animation: none; }
+  body.shake .phone { animation: shake .35s; }
+  body::before { /* hạt giấy */
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .28; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .desk-note { position: fixed; left: 5vw; bottom: 7vh; font-family: var(--hand); color: #7a5148; font-size: 22px; line-height: 1.35; transform: rotate(-4deg); pointer-events: none; }
+  .desk-note small { display: block; font-size: 15px; color: #a5776c; }
+  .phone {
+    position: relative; height: min(844px, calc(100dvh - 48px)); aspect-ratio: 390 / 844; padding: 11px;
+    background: #f28bab; border: 3px solid var(--k); border-radius: 56px; box-shadow: 12px 14px 0 var(--k);
+  }
+  .phone::before, .phone::after { content: ""; position: absolute; width: 7px; border: 3px solid var(--k); background: #d96d90; }
+  .phone::before { right: -10px; top: 22%; height: 70px; border-left: 0; border-radius: 0 4px 4px 0; }
+  .phone::after { left: -10px; top: 17%; height: 46px; border-right: 0; border-radius: 4px 0 0 4px; box-shadow: 0 64px 0 -3px #d96d90, 0 64px 0 0 var(--k); }
+  .device {
+    position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 45px; border: 3px solid var(--k);
+    background: radial-gradient(circle at 30% 10%, var(--bg2), var(--bg1) 70%);
+    transform: translateZ(0); container-type: size; /* mọi lớp position:fixed bên trong bám theo màn hình điện thoại */
+  }
+  .statusbar {
+    position: absolute; top: 0; left: 0; right: 0; height: 50px; z-index: 40; pointer-events: none; color: #fff;
+    display: flex; justify-content: space-between; align-items: center; padding: 0 28px 4px 34px; font-weight: 700; font-size: 14px;
+    background: linear-gradient(rgba(43,22,48,.95) 50%, transparent);
+  }
+  .statusbar .icons { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
+  .bars i { width: 3px; background: #fff; border-radius: 1px; } .bars i:nth-child(1){height:4px} .bars i:nth-child(2){height:6px} .bars i:nth-child(3){height:8px} .bars i:nth-child(4){height:11px;opacity:.4}
+  .batt { width: 24px; height: 12px; border: 1.5px solid rgba(255,255,255,.8); border-radius: 4px; padding: 1.5px; position: relative; }
+  .batt::before { content: ""; display: block; height: 100%; width: 80%; background: #ff9fbf; border-radius: 2px; }
+  .batt::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; background: rgba(255,255,255,.8); }
+  .island { position: absolute; top: 10px; left: 50%; translate: -50% 0; width: 98px; height: 29px; border-radius: 20px; background: #070707; z-index: 41; pointer-events: none; }
+  .homebar { position: absolute; bottom: 8px; left: 50%; translate: -50% 0; width: 124px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.8); z-index: 41; pointer-events: none; }
+  .sticker { position: absolute; z-index: 50; pointer-events: none; font-family: var(--hand); color: var(--k); border: 2.5px solid var(--k); box-shadow: 3px 3px 0 var(--k); }
+  .st-1 { top: -22px; left: -40px; background: #ffd166; padding: 6px 14px; border-radius: 10px; font-size: 17px; transform: rotate(-10deg); }
+  .st-2 { bottom: 80px; right: -46px; width: 62px; height: 62px; border-radius: 50%; background: #fff3f7; display: grid; place-items: center; font-size: 28px; transform: rotate(12deg); }
+  .st-3 { bottom: 170px; left: -78px; background: #b9e8d0; padding: 4px 10px; border-radius: 8px; font-size: 14px; transform: rotate(-7deg); }
+  .tape { position: absolute; z-index: 51; top: -16px; right: 46px; width: 92px; height: 28px; background: rgba(240,226,200,.85); transform: rotate(8deg); pointer-events: none; }
+  @media (max-width: 900px) { .desk-note { display: none; } }
+
+  /* Các màn bên trong máy: chừa chỗ cho thanh trạng thái, cỡ chữ theo màn hẹp */
+  .screen { padding: 58px 14px 26px; scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+  .paper { padding: 28px 18px 40px; border-radius: 14px; border: 3px solid var(--k); box-shadow: 6px 6px 0 var(--k); }
+  .paper::before { border-radius: 11px 11px 0 0; height: 7px; }
+  .stamp { left: -96px; width: 84px; height: 84px; font-size: 10px; }
+  .top h1 { font-family: var(--hand); font-weight: 400; font-size: 25px; white-space: nowrap; }
+  .dear { font-size: 28px; }
+  ul.items li { background: #fff; border: 2px solid var(--k); border-radius: 14px; box-shadow: 3px 3px 0 var(--k); font-size: 14.5px; }
+  ul.items li.show:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--rose); border-color: var(--k); }
+  li.question { border-style: dashed; background: var(--rose-soft); }
+  .yes button { border: 2px solid var(--k); box-shadow: 2px 2px 0 var(--k); }
+  .btn { border: 2.5px solid var(--k); box-shadow: 3px 3px 0 var(--k); }
+  .btn:active { transform: translate(3px, 3px); box-shadow: none; }
+  .win-box { border: 3px solid var(--k); box-shadow: 6px 6px 0 var(--k); }
+  .win-box .btn.alt { box-shadow: 3px 3px 0 var(--k); }
+  .play { border: 3px solid var(--k); box-shadow: 5px 5px 0 var(--k); }
+  .card .b, .card .f { border-color: var(--k); }
+  .g-wrap h2 { font-family: var(--hand); font-weight: 400; font-size: 22px; letter-spacing: 0; text-transform: none; }
+  .env-back { border: 3px solid var(--k); box-shadow: 6px 6px 0 var(--k); }
+  .end { font-family: var(--hand); font-size: 16px; }
+
+  /* Trang chủ = màn hình chính điện thoại */
+  #home { display: block; }
+  .home-card { min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+  .home-card .badge { font-size: 10px; letter-spacing: .08em; color: var(--k); background: #ffd166; border: 2px solid var(--k); box-shadow: 2px 2px 0 var(--k); opacity: 1; transform: rotate(-2deg); margin-top: 6px; }
+  .home-card h1 { font-family: var(--hand); font-weight: 400; font-size: 30px; white-space: nowrap; text-shadow: 3px 3px 0 rgba(0,0,0,.3); }
+  .polaroid { margin: 22px auto 8px; border: 2.5px solid var(--k); box-shadow: 6px 6px 0 var(--k); width: 100%; }
+  .polaroid .cap { font-size: 22px; }
+  .lock-msg { font-family: var(--hand); font-size: 14.5px; padding: 0 6px; }
+  .quests {
+    margin: auto 0 0; width: 100%; max-width: 330px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    padding: 12px 6px 10px; border-radius: 28px; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .quests .app { font: inherit; color: #fff; background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; animation: none; }
+  .quests .app::after { content: none; }
+  .app .ic {
+    position: relative; width: 56px; height: 56px; border-radius: 17px; display: grid; place-items: center; font-size: 27px;
+    background: var(--c); border: 2.5px solid var(--k); box-shadow: 3px 3px 0 var(--k); transform: rotate(var(--r, 0deg)); transition: transform .15s, box-shadow .15s;
+  }
+  .app:hover .ic { transform: rotate(0) translateY(-3px); }
+  .app:active .ic { transform: translate(3px, 3px); box-shadow: none; }
+  .app .lb { font-family: var(--hand); font-size: 12px; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .quests .quest.done .ic::after {
+    content: "✔"; position: absolute; top: -8px; right: -8px; width: 21px; height: 21px; border-radius: 50%;
+    background: #2f9e6b; color: #fff; font-size: 11px; display: grid; place-items: center; border: 2px solid var(--k);
+  }
+  .quests #goLetter.ready .ic { background: #ffd166; animation: appHop 1.4s ease-in-out infinite; }
+  @keyframes appHop { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(-7px) rotate(-6deg); } 90% { transform: rotate(4deg); } }
+
+  /* Thẻ thông báo Công văn trên màn hình chính */
+  .notif {
+    width: 100%; max-width: 330px; margin: 6px 0 14px; display: flex; gap: 10px; align-items: center; text-align: left;
+    font: inherit; color: #fff; cursor: pointer; padding: 10px 12px; border-radius: 20px;
+    background: rgba(255,255,255,.16); border: 1.5px solid rgba(255,255,255,.25); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: transform .15s;
+  }
+  .notif:active { transform: scale(.97); }
+  .n-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: #f6e7c8; border: 2px solid var(--k); box-shadow: 2px 2px 0 var(--k); }
+  .n-body { flex: 1; min-width: 0; }
+  .n-head { display: flex; justify-content: space-between; font-size: 13px; }
+  .n-count { opacity: .75; font-size: 12px; }
+  .notif .lock-msg { display: block; margin: 0; padding: 0; font-size: 13px; line-height: 1.35; min-height: 0; }
+  .quests #goLetter.ready, #goLetter.ready { background: rgba(255,209,102,.25); border-color: #ffd166; color: #fff; animation: glow 1.6s ease-in-out infinite; }
+  #goLetter.ready .n-ic { background: #ffd166; animation: appHop 1.4s ease-in-out infinite; }
+  .quests { grid-template-columns: repeat(3, 1fr); max-width: 290px; }
+
+  /* Màn hình to: giả lập máy tính, app mở thành cửa sổ Windows, nền phía sau mờ đi */
+  .screen.big {
+    z-index: 60; padding: 16px 20px 64px; display: grid; place-items: center; overflow: hidden;
+    background: rgba(30,14,28,.28); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    transform-origin: var(--ox, 50%) var(--oy, 50%);
+    transition: opacity .4s, visibility .4s, transform .4s cubic-bezier(.2,.9,.3,1);
+  }
+  .screen.big.gone { transform: scale(.06); opacity: 0; }
+  #game.big, #fly.big, #pika.big { z-index: 60; }
+  #win { z-index: 70; }
+  .win-frame {
+    display: flex; flex-direction: column; width: min(1280px, 100%); height: 100%; overflow: hidden; border-radius: 10px;
+    background: rgba(48,24,46,.62); border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(30px) saturate(1.4); -webkit-backdrop-filter: blur(30px) saturate(1.4);
+    box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.25);
+    transition: width .25s, height .25s, border-radius .25s;
+  }
+  .win-frame.max { position: fixed; inset: 0 0 48px 0; width: auto; height: auto; border-radius: 0; }
+  .titlebar {
+    flex: none; display: flex; align-items: center; height: 34px; padding-left: 12px; gap: 8px; color: #fff;
+    font: 12.5px "Segoe UI", system-ui, sans-serif; background: rgba(255,255,255,.06); user-select: none;
+  }
+  .t-ic { font-size: 14px; }
+  .t-title { flex: 1; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-btns { display: flex; height: 100%; }
+  .t-btn { width: 46px; height: 100%; border: 0; background: none; color: #fff; font: 13px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+  .t-btn:hover { background: rgba(255,255,255,.12); }
+  .t-close:hover { background: #c42b1c; }
+  .win-body { flex: 1; min-height: 0; overflow: auto; padding: 14px 26px 22px; scrollbar-width: thin; }
+  .big .g-top button[data-home] { display: none; } /* đã có nút ✕ trên thanh tiêu đề */
+  /* Cửa sổ nằm ngang: cột trái là thông tin + nút, cột phải là bàn chơi to hết chiều cao */
+  .big .g-wrap {
+    width: 100%; max-width: none; height: 100%; margin: 0; text-align: left;
+    display: grid; grid-template-columns: minmax(210px, 300px) 1fr; grid-template-rows: auto auto auto 1fr; column-gap: 36px; align-items: start;
+  }
+  .big .g-wrap > .g-top { grid-area: 1 / 1; justify-content: flex-start; font-size: 16px; padding-top: 18px; }
+  .big .g-wrap > h2 { grid-area: 2 / 1; justify-content: flex-start; font-size: 32px; line-height: 1.15; margin: 10px 0 8px; }
+  .big .g-wrap > .g-msg { grid-area: 3 / 1; font-size: 16px; line-height: 1.5; }
+  .big .g-wrap > .pk-btns { grid-area: 4 / 1; justify-content: flex-start; align-self: start; margin-top: 18px; }
+  .big .g-wrap > .board, .big .g-wrap > .play, .big .g-wrap > .pk-board { grid-area: 1 / 2 / 5 / 3; justify-self: center; align-self: center; margin: 0; max-width: 100%; }
+  .big .board { width: calc((100vh - 190px) * .75 + 30px); }
+  .big .play { width: calc((100vh - 165px) * 2 / 3); }
+  .big .pk-board { width: calc((100vh - 165px) * 7.7 / 8.7); }
+  .win-frame.max .board { width: calc((100vh - 150px) * .75 + 30px); }
+  .win-frame.max .play { width: calc((100vh - 125px) * 2 / 3); }
+  .win-frame.max .pk-board { width: calc((100vh - 125px) * 7.7 / 8.7); }
+
+  /* Thanh taskbar */
+  .taskbar {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 48px; z-index: 65; display: flex; align-items: center; justify-content: center;
+    background: rgba(32,20,34,.72); border-top: 1px solid rgba(255,255,255,.12); color: #fff;
+    backdrop-filter: blur(30px) saturate(1.4); -webkit-backdrop-filter: blur(30px) saturate(1.4);
+    font: 12px "Segoe UI", system-ui, sans-serif; transform: translateY(100%); transition: transform .35s cubic-bezier(.2,.9,.3,1);
+  }
+  body.pc .taskbar { transform: none; }
+  .tb-mid { display: flex; gap: 4px; align-items: center; }
+  .tb-i {
+    position: relative; height: 40px; min-width: 40px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: #fff;
+    font-size: 20px; display: grid; place-items: center; cursor: pointer;
+  }
+  .tb-i:hover, .tb-i.on { background: rgba(255,255,255,.1); }
+  .tb-i.on::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: #ff9fbf; }
+  .tb-search { font-size: 13px; min-width: 170px; justify-content: start; background: rgba(255,255,255,.08); border-radius: 20px; height: 32px; padding: 0 14px; display: flex; align-items: center; cursor: default; opacity: .8; margin: 0 6px; }
+  .tb-right { position: absolute; right: 12px; display: flex; gap: 14px; align-items: center; text-align: right; line-height: 1.3; }
+
+  /* Trên điện thoại thật: bỏ khung, màn hình chiếm hết */
+  @media (max-width: 560px), (max-height: 560px) {
+    body { padding: 0; display: block; }
+    .phone { width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+    .phone::before, .phone::after, .sticker, .tape, .statusbar, .island, .homebar { display: none; }
+    .device { border: 0; border-radius: 0; }
+    .screen { padding-top: 24px; } .wrap { padding-top: 22px; }
+    .screen.big { padding: 0; } .win-frame { width: 100%; height: 100%; border-radius: 0; } .t-max { display: none; }
+    .big .g-wrap { display: block; height: auto; max-width: 460px; margin: 0 auto; text-align: center; }
+    .big .g-wrap > .g-top { justify-content: center; padding-top: 0; } .big .g-wrap > h2 { justify-content: center; font-size: 24px; } .big .g-wrap > .pk-btns { justify-content: center; }
+    .big .board { width: auto; } .big .play { width: 100%; max-width: 380px; margin: 10px auto 0; } .big .pk-board { width: min(460px, 100%, 60svh); margin: 8px auto 0; }
+    .win-body { padding: 12px 12px 20px; }
+    .taskbar { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
 </style>
 </head>
 <body class="locked">
+<div class="desk-note">✶ kỉ niệm Bát Nin × Đôn Ngạt ✶<small>mở máy ra chơi nhé ~</small></div>
+<div class="phone" id="phone">
+<span class="tape"></span>
+<span class="sticker st-1">bát nin × đôn ngạt</span>
+<span class="sticker st-2">💌</span>
+<span class="sticker st-3">est. 2025 ♡</span>
+<div class="device" id="device">
+<div class="statusbar"><span id="clock">9:41</span><span class="icons"><span class="bars"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+<div class="island"></div>
+<div class="homebar"></div>
 <canvas id="snow"></canvas>
 <div id="floaters"></div>
 
@@ -291,63 +496,15 @@
       <img src="couple.jpg?v=2" alt="Hfam và Nyan">
       <div class="cap">Hfam &amp; Nyan 💛</div>
     </div>
+    <button class="notif" id="goLetter" type="button">
+      <span class="n-ic">🔒</span>
+      <span class="n-body"><span class="n-head"><b>Công văn</b><span class="n-count" id="nCount">0/3</span></span>
+      <span class="lock-msg" id="lockMsg">Hoàn thành 3 nhiệm vụ để mở khóa công văn 🔑</span></span>
+    </button>
     <div class="quests">
-      <button class="quest" type="button" data-q="memory">🃏 Lật thẻ</button>
-      <button class="quest" type="button" data-q="fly">🐦 Bay qua Nyan</button>
-      <button class="quest" type="button" data-q="pika">⚡ Pikachu siêu khó</button>
-    </div>
-    <div class="btns"><button class="btn alt" id="goLetter" type="button">🔒 Công văn (0/3)</button></div>
-    <div class="lock-msg" id="lockMsg">Hoàn thành 3 nhiệm vụ để mở khóa công văn 🔑</div>
-  </div>
-</div>
-
-<div id="game" class="screen gone">
-  <div class="g-wrap">
-    <div class="g-top">
-      <button type="button" data-home>‹ Trang chủ</button>
-      <span>Lượt: <b id="moves">0</b> · Cặp: <b id="found">0</b>/8</span>
-    </div>
-    <h2>Ghép cặp kỉ niệm</h2>
-    <div class="g-msg" id="gmsg">Lật 2 thẻ có ảnh giống nhau để ghép cặp</div>
-    <div class="board" id="board"></div>
-  </div>
-</div>
-
-<div id="fly" class="screen gone">
-  <div class="g-wrap">
-    <div class="g-top">
-      <button type="button" data-home>‹ Trang chủ</button>
-      <span>Đã qua: <b id="flyScore">0</b>/10 cột · 🏁</span>
-    </div>
-    <h2>Hfam bay qua Nyan</h2>
-    <div class="g-msg">Chạm để bay lên · qua 10 cột Nyan rồi về đích 🏁</div>
-    <canvas id="flyCv" class="play"></canvas>
-  </div>
-</div>
-
-<div id="pika" class="screen gone">
-  <div class="g-wrap pk-wrap">
-    <div class="g-top">
-      <button type="button" data-home>‹ Trang chủ</button>
-      <span>Màn <b id="pkRound">1</b>/3 · ⏱ <b id="pkTime">3:30</b> · <b id="pkLeft">0</b>/28</span>
-    </div>
-    <h2>Pikachu siêu khó</h2>
-    <div class="g-msg" id="pkMsg"></div>
-    <div class="pk-board" id="pkBoard"></div>
-    <div class="btns pk-btns">
-      <button class="btn alt" id="pkShuffle" type="button">🔀 Đảo (3)</button>
-      <button class="btn alt" id="pkAgain" type="button">↻ Chơi lại</button>
-    </div>
-  </div>
-</div>
-
-<div id="win" class="gone">
-  <div class="win-box">
-    <div class="stamp show">ĐẠT CHUẨN<br>💗<br>ĐỐI TÁC<br>UY TÍN</div>
-    <p id="winText"></p>
-    <div class="btns">
-      <button class="btn" id="winNext" type="button">🏠 Về trang chủ</button>
-      <button class="btn alt" id="again" type="button">Chơi lại</button>
+      <button class="quest app" type="button" data-q="memory" style="--c:#ffb3c7;--r:-4deg"><span class="ic">🃏</span><span class="lb">Lật thẻ</span></button>
+      <button class="quest app" type="button" data-q="fly" style="--c:#bfe3ff;--r:3deg"><span class="ic">🐦</span><span class="lb">Bay qua Nyan</span></button>
+      <button class="quest app" type="button" data-q="pika" style="--c:#ffe27a;--r:-2deg"><span class="ic">⚡</span><span class="lb">Pikachu</span></button>
     </div>
   </div>
 </div>
@@ -421,11 +578,100 @@
     </div>
   </div>
 </div>
+</div>
+</div>
+
+<!-- Màn hình to: giả lập máy tính, app mở thành cửa sổ Windows -->
+<div class="taskbar" id="taskbar">
+  <div class="tb-mid">
+    <button type="button" class="tb-i" data-home title="Về điện thoại">⊞</button>
+    <span class="tb-i tb-search">🔍 Tìm kiếm</span>
+    <button type="button" class="tb-i" data-tb="memory" title="Lật thẻ">🃏</button>
+    <button type="button" class="tb-i" data-tb="fly" title="Bay qua Nyan">🐦</button>
+    <button type="button" class="tb-i" data-tb="pika" title="Pikachu siêu khó">⚡</button>
+  </div>
+  <div class="tb-right"><span>ENG</span><span>📶 🔊 🔋</span><span class="tb-clock" id="tbClock"></span></div>
+</div>
+<div id="game" class="screen big gone">
+  <div class="win-frame">
+    <div class="titlebar"><span class="t-ic">🃏</span><span class="t-title">Lật thẻ — Ghép cặp kỉ niệm</span><span class="t-btns"><button type="button" class="t-btn" data-home title="Thu nhỏ">─</button><button type="button" class="t-btn t-max" title="Phóng to">☐</button><button type="button" class="t-btn t-close" data-home title="Đóng">✕</button></span></div>
+    <div class="win-body">
+  <div class="g-wrap">
+    <div class="g-top">
+      <button type="button" data-home>‹ Trang chủ</button>
+      <span>Lượt: <b id="moves">0</b> · Cặp: <b id="found">0</b>/8</span>
+    </div>
+    <h2>Ghép cặp kỉ niệm</h2>
+    <div class="g-msg" id="gmsg">Lật 2 thẻ có ảnh giống nhau để ghép cặp</div>
+    <div class="board" id="board"></div>
+  </div>
+    </div>
+  </div>
+</div>
+
+<div id="fly" class="screen big gone">
+  <div class="win-frame">
+    <div class="titlebar"><span class="t-ic">🐦</span><span class="t-title">Bay qua Nyan</span><span class="t-btns"><button type="button" class="t-btn" data-home title="Thu nhỏ">─</button><button type="button" class="t-btn t-max" title="Phóng to">☐</button><button type="button" class="t-btn t-close" data-home title="Đóng">✕</button></span></div>
+    <div class="win-body">
+  <div class="g-wrap">
+    <div class="g-top">
+      <button type="button" data-home>‹ Trang chủ</button>
+      <span>Đã qua: <b id="flyScore">0</b>/10 cột · 🏁</span>
+    </div>
+    <h2>Hfam bay qua Nyan</h2>
+    <div class="g-msg">Chạm để bay lên · qua 10 cột Nyan rồi về đích 🏁</div>
+    <canvas id="flyCv" class="play"></canvas>
+  </div>
+    </div>
+  </div>
+</div>
+
+<div id="pika" class="screen big gone">
+  <div class="win-frame">
+    <div class="titlebar"><span class="t-ic">⚡</span><span class="t-title">Pikachu siêu khó</span><span class="t-btns"><button type="button" class="t-btn" data-home title="Thu nhỏ">─</button><button type="button" class="t-btn t-max" title="Phóng to">☐</button><button type="button" class="t-btn t-close" data-home title="Đóng">✕</button></span></div>
+    <div class="win-body">
+  <div class="g-wrap pk-wrap">
+    <div class="g-top">
+      <button type="button" data-home>‹ Trang chủ</button>
+      <span>Màn <b id="pkRound">1</b>/3 · ⏱ <b id="pkTime">3:30</b> · <b id="pkLeft">0</b>/28</span>
+    </div>
+    <h2>Pikachu siêu khó</h2>
+    <div class="g-msg" id="pkMsg"></div>
+    <div class="pk-board" id="pkBoard"></div>
+    <div class="btns pk-btns">
+      <button class="btn alt" id="pkShuffle" type="button">🔀 Đảo (3)</button>
+      <button class="btn alt" id="pkAgain" type="button">↻ Chơi lại</button>
+    </div>
+  </div>
+    </div>
+  </div>
+</div>
+
+<div id="win" class="gone">
+  <div class="win-box">
+    <div class="stamp show">ĐẠT CHUẨN<br>💗<br>ĐỐI TÁC<br>UY TÍN</div>
+    <p id="winText"></p>
+    <div class="btns">
+      <button class="btn" id="winNext" type="button">🏠 Về trang chủ</button>
+      <button class="btn alt" id="again" type="button">Chơi lại</button>
+    </div>
+  </div>
+</div>
 
 <script>
   const $ = id => document.getElementById(id);
   const rand = (a, b) => a + Math.random() * (b - a);
   const HEARTS = ["💗", "💕", "💖", "❤️", "🎄", "✨"];
+  /* Màn hình điện thoại là khung nhìn: đổi toạ độ chuột về toạ độ trong màn hình */
+  const DEV = $("device");
+  const fxRoot = () => document.querySelector(".big:not(.gone), #win:not(.gone)") ? document.body : DEV;
+  const local = (x, y) => { const r = DEV.getBoundingClientRect(); return [x - r.left, y - r.top]; };
+  (function clock() {
+    const d = new Date(), t = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+    $("clock").textContent = t;
+    $("tbClock").innerHTML = t + "<br>" + d.toLocaleDateString("vi-VN");
+    setTimeout(clock, 15000);
+  })();
 
   /* ===== Màn mở đầu: gõ chữ → phong bì rơi xuống → bấm mở ===== */
   const LINES = ["📢 CÔNG VĂN HỎA TỐC", "V/v: Báo cáo hợp tác song phương Bát Nin – Đôn Ngạt", "Mức độ: Khẩn ⚠️ · Đối tác vui lòng đọc hết, không được seen"];
@@ -470,7 +716,8 @@
   function refreshLock() {
     document.querySelectorAll(".quest").forEach(b => b.classList.toggle("done", !!done[b.dataset.q]));
     const g = $("goLetter");
-    g.textContent = allDone() ? "📩 Mở công văn" : `🔒 Công văn (${doneCount()}/3)`;
+    g.querySelector(".n-ic").textContent = allDone() ? "📩" : "🔒";
+    $("nCount").textContent = allDone() ? "bấm để mở" : `${doneCount()}/3`;
     g.classList.toggle("ready", allDone());
     $("lockMsg").classList.remove("warn");
     $("lockMsg").textContent = allDone() ? "Đã xong 3 nhiệm vụ, công văn mở khóa rồi 🔓" : "Hoàn thành 3 nhiệm vụ để mở khóa công văn 🔑";
@@ -487,12 +734,23 @@
     hideAll();
     if (!started) { started = true; setTimeout(typeLines, 600); }
   }
-  function goHome() { hideAll(); show("home"); refreshLock(); scrollTo(0, 0); }
+  function goHome() { QUESTS.forEach(setOrigin); hideAll(); show("home"); document.body.classList.remove("pc"); refreshLock(); $("home").scrollTop = 0; document.querySelector(".wrap").scrollTop = 0; }
+  // App phóng to ra từ đúng icon trên điện thoại
+  function setOrigin(q) {
+    const ic = document.querySelector(`.quest[data-q="${q}"] .ic`), el = $(SCREEN[q]); if (!ic) return;
+    const r = ic.getBoundingClientRect();
+    el.style.setProperty("--ox", (r.left + r.width / 2) + "px"); el.style.setProperty("--oy", (r.top + r.height / 2) + "px");
+  }
   function play(q) {
-    hideAll(); current = q; show(SCREEN[q]);
+    ["game", "fly", "pika", "win"].forEach(hide); stopFly(); stopPika();
+    current = q; QUESTS.forEach(setOrigin); show(SCREEN[q]);
+    document.body.classList.add("pc");
+    document.querySelectorAll("[data-tb]").forEach(b => b.classList.toggle("on", b.dataset.tb === q));
     if (q === "memory") newGame(); else if (q === "fly") startFly(); else startPika();
   }
   document.querySelectorAll(".quest").forEach(b => b.addEventListener("click", () => play(b.dataset.q)));
+  document.querySelectorAll("[data-tb]").forEach(b => b.addEventListener("click", () => play(b.dataset.tb)));
+  document.querySelectorAll(".t-max").forEach(b => b.addEventListener("click", () => b.closest(".win-frame").classList.toggle("max")));
   $("goLetter").addEventListener("click", goLetter);
   $("winNext").addEventListener("click", () => allDone() ? goLetter() : goHome());
   $("again").addEventListener("click", () => play(current));
@@ -872,7 +1130,7 @@
       entries.forEach(e => {
         if (!e.isIntersecting) return;
         const el = e.target;
-        const sibs = [...document.querySelectorAll(".reveal:not(.show)")].filter(x => x.getBoundingClientRect().top < innerHeight);
+        const sibs = [...document.querySelectorAll(".reveal:not(.show)")].filter(x => x.getBoundingClientRect().top < DEV.getBoundingClientRect().bottom);
         setTimeout(() => el.classList.add("show"), 250 + Math.max(0, sibs.indexOf(el)) * 140);
         io.unobserve(el);
       });
@@ -898,25 +1156,26 @@
     const h = document.createElement("div");
     h.className = "heart";
     h.textContent = HEARTS[Math.floor(Math.random() * HEARTS.length)];
+    const root = fxRoot(); if (root === DEV) [x, y] = local(x, y);
     h.style.left = (x - 11) + "px"; h.style.top = (y - 11) + "px";
     h.style.setProperty("--dx", rand(-40, 40) + "px"); h.style.setProperty("--rot", rand(-40, 40) + "deg");
-    document.body.appendChild(h); setTimeout(() => h.remove(), 1700);
+    root.appendChild(h); setTimeout(() => h.remove(), 1700);
   }
-  document.addEventListener("click", e => { if (opened && !e.target.closest("button")) heart(e.clientX, e.clientY); });
+  document.addEventListener("click", e => { if (opened && DEV.contains(e.target) && !e.target.closest("button")) heart(e.clientX, e.clientY); });
 
   function confetti(n) {
     const colors = ["#e0457b", "#ffd166", "#2f7a5b", "#ffffff", "#f7a8c4", "#c99a3b"];
     for (let i = 0; i < n; i++) {
       const c = document.createElement("div");
       c.className = "confetti";
-      c.style.left = rand(0, 100) + "vw";
+      c.style.left = rand(0, 100) + "%";
       c.style.background = colors[i % colors.length];
       c.style.borderRadius = Math.random() < .3 ? "50%" : "2px";
       c.style.setProperty("--dx", rand(-120, 120) + "px");
       c.style.setProperty("--rot", rand(360, 1080) + "deg");
       c.style.animationDuration = rand(2.2, 4) + "s";
       c.style.animationDelay = rand(0, .5) + "s";
-      document.body.appendChild(c); setTimeout(() => c.remove(), 5000);
+      fxRoot().appendChild(c); setTimeout(() => c.remove(), 5000);
     }
   }
 
@@ -924,7 +1183,7 @@
     const f = document.createElement("div");
     f.className = "floater";
     f.textContent = ["💗", "💕", "🤍", "❄️"][Math.floor(Math.random() * 4)];
-    f.style.left = rand(0, 100) + "vw";
+    f.style.left = rand(0, 100) + "%";
     f.style.fontSize = rand(14, 30) + "px";
     f.style.animationDuration = rand(9, 16) + "s";
     $("floaters").appendChild(f); setTimeout(() => f.remove(), 17000);
@@ -934,8 +1193,8 @@
   const c = $("snow"), ctx = c.getContext("2d");
   let flakes = [];
   function size() {
-    c.width = innerWidth; c.height = innerHeight;
-    flakes = Array.from({ length: Math.min(120, Math.floor(innerWidth / 10)) }, () => ({
+    c.width = DEV.clientWidth; c.height = DEV.clientHeight;
+    flakes = Array.from({ length: 60 }, () => ({
       x: Math.random() * c.width, y: Math.random() * c.height,
       r: rand(1, 3.5), s: rand(.3, 1.1), d: rand(0, 2 * Math.PI)
     }));
