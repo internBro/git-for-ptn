@@ -207,10 +207,10 @@
   .home-card .sub { opacity: .75; font-size: 14px; margin-top: 2px; }
   .polaroid {
     background: #fff; padding: 10px 10px 46px; border-radius: 4px; position: relative;
-    box-shadow: 0 24px 60px rgba(0,0,0,.5); margin: 26px auto 30px; transform: rotate(-3deg);
+    box-shadow: 0 24px 60px rgba(0,0,0,.5); margin: 26px auto 30px; transform: rotate(-3deg); max-width: min(330px, 46vh);
     animation: polIn 1.1s cubic-bezier(.2,.9,.3,1.2) both;
   }
-  .polaroid img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; }
+  .polaroid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 2px; }
   .polaroid .cap { position: absolute; left: 0; right: 0; bottom: 6px; font-family: "Dancing Script", cursive; font-size: 26px; color: var(--rose); }
   .polaroid::before { content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 26px; margin-left: -48px; background: rgba(255,226,140,.8); transform: rotate(2deg); }
   @keyframes polIn { from { opacity: 0; transform: translateY(50px) rotate(-14deg) scale(.9); } }
@@ -265,10 +265,9 @@
   <div class="home-card">
     <span class="badge">Kỳ báo cáo kỉ niệm · 27.12</span>
     <h1>Bát Nin 🤝 Đôn Ngạt</h1>
-    <div class="sub">Hfam &amp; Nyan - chan</div>
     <div class="polaroid">
-      <img src="couple.jpg" alt="Hfam và Nyan đội mũ vàng">
-      <div class="cap">hai bé mũ vàng 💛</div>
+      <img src="couple.jpg?v=2" alt="Hfam và Nyan">
+      <div class="cap">Hfam &amp; Nyan 💛</div>
     </div>
     <div class="btns">
       <button class="btn" id="goGame" type="button">🎮 Chơi game</button>
@@ -468,7 +467,6 @@
     if (a.dataset.k === card.dataset.k) {
       a.classList.add("done"); card.classList.add("done");
       $("found").textContent = ++found;
-      $("gmsg").textContent = "✔ " + PAIRS[card.dataset.k][1];
       const r = card.getBoundingClientRect();
       for (let i = 0; i < 6; i++) setTimeout(() => heart(r.left + r.width / 2 + rand(-30, 30), r.top), i * 60);
       if (found === PAIRS.length) setTimeout(win, 700);
