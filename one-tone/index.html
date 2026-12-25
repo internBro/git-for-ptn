@@ -103,6 +103,16 @@
   .t.pop { animation: pop .25s forwards; pointer-events: none; }
   @keyframes pop { to { transform: scale(0) rotate(45deg); opacity: 0; } }
   .board.shake { animation: no .35s; }
+  /* Tạm dừng: che mờ cả bàn để không nhìn được màu */
+  .pausecover { position: absolute; inset: 0; z-index: 8; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 18px; cursor: pointer; text-align: center; color: #fff;
+    background: rgba(28,16,24,.78); backdrop-filter: blur(26px) saturate(.4); -webkit-backdrop-filter: blur(26px) saturate(.4); }
+  .pausecover .pi { font-size: 56px; line-height: 1; }
+  .pausecover b { font-size: 22px; }
+  .pausecover small { opacity: .7; font-size: 14px; }
+  .board.paused .pausecover { display: flex; }
+  .board.paused .t { filter: blur(8px); animation: none; }
+  .board.paused .finger, .board.paused svg.line { visibility: hidden; }
   /* Hướng dẫn ải đầu */
   .t.tut { animation: hint 1s ease-in-out infinite; z-index: 2; }
   .finger { position: absolute; z-index: 6; font-size: 36px; pointer-events: none; display: none; animation: tap 1s ease-in-out infinite; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.5)); }
@@ -161,8 +171,7 @@
   <button class="play-big" id="playBig" type="button"><span class="ico">▶</span>CHƠI</button>
   <div class="home-next" id="homeNext"></div>
   <div class="sub-btns">
-    <button class="btn" id="mapOpen" type="button">🗺️ Chọn ải</button>
-    <button class="btn" id="freeBtn" type="button">🎲 Chơi tự do</button>
+    <button class="btn" id="mapOpen" type="button">🗺️ Vượt ải</button>
     <button class="btn" id="setBtn" type="button">⚙️ Cài đặt</button>
     <button class="btn" id="tutBtn" type="button">❓ Cách chơi</button>
   </div>
@@ -190,9 +199,10 @@
     <span class="ramp" id="ramp" title="Các tone của ải này"></span>
   </div>
   <div class="timebar" id="timebar"><i id="timefill"></i></div>
-  <div class="board" id="board"><svg class="line" id="line"><polyline id="poly" points=""/></svg><div class="finger" id="finger">👆</div></div>
+  <div class="board" id="board"><svg class="line" id="line"><polyline id="poly" points=""/></svg><div class="finger" id="finger">👆</div><div class="pausecover" id="pauseCover"><span class="pi">⏸</span><b>Đang tạm dừng</b><small>Bấm vào đây hoặc phím Space để chơi tiếp</small></div></div>
   <div class="msg" id="msg"></div>
   <div class="bar">
+    <button class="btn" id="pauseBtn" type="button">⏸ Tạm dừng</button>
     <button class="btn" id="hintBtn" type="button">💡 Gợi ý</button>
     <button class="btn" id="shufBtn" type="button">🔀 Đảo</button>
     <button class="btn" id="againBtn" type="button">↻ Chơi lại</button>
@@ -301,16 +311,18 @@
   /* Màn chính: nút CHƠI vào thẳng ải đang tới lượt */
   const nextIdx = () => Math.min(PROG.un, N) - 1;
   function renderHome() {
-    const s = stage(nextIdx()), total = PROG.st.reduce((a, b) => a + (b || 0), 0);
-    $("homeRamp").innerHTML = rampHTML(s.tones, s.lmin, s.lmax);
-    $("homeNext").innerHTML = `Ải ${s.i + 1}${s.boss ? " 👑" : ""} · ${CHAPTERS[s.ch].name}<small>${s.R}×${s.C} ô · ${s.tones} tone · ⭐ ${total}/90</small>`;
+    const f = freeStage(), n = stage(nextIdx()), total = PROG.st.reduce((a, b) => a + (b || 0), 0);
+    $("homeRamp").innerHTML = rampHTML(f.tones, f.lmin, f.lmax);
+    $("homeNext").innerHTML = `🎲 Chơi tự do<small>${f.R}×${f.C} ô · ${f.tones} tone · đổi màu/tone trong ⚙️</small>`;
+    $("mapOpen").textContent = `🗺️ Vượt ải · Ải ${n.i + 1} · ⭐ ${total}/90`;
   }
   function showHome() {
     playing = false; clearInterval(timer);
     ["play", "map"].forEach(id => $(id).classList.add("gone")); $("ov").classList.add("gone"); $("home").classList.remove("gone");
     renderHome(); scrollTo(0, 0);
   }
-  $("playBig").addEventListener("click", () => startStage(stage(nextIdx())));
+  /* Nút CHƠI luôn vào chế độ tự do (lần đầu sẽ có hướng dẫn ngay trên bàn) */
+  $("playBig").addEventListener("click", () => startStage(freeStage()));
   $("mapOpen").addEventListener("click", showMap);
   $("tutBtn").addEventListener("click", () => { tutForce = true; startStage(stage(0)); });
   $("mapBack").addEventListener("click", showHome);
@@ -370,13 +382,13 @@
     for (let r = 1; r <= R; r++) for (let c = 1; c <= C; c++) G[r][c] = vals[i++];
     left = R * C; sel = null; busy = false; score = 0; hints = s.hints; shufs = s.shufs; time = s.time;
     if (!findAnyPair()) shuffle(true);
-    tutStep = s.i === 0 && (!PROG.tut || tutForce) ? 1 : 0; tutForce = false;
+    tutStep = (s.free ? !PROG.tut : s.i === 0 && (!PROG.tut || tutForce)) ? 1 : 0; tutForce = false;
     if (tutStep) tutPair = findAnyPair();
     $("playTitle").textContent = s.free ? "🎲 Chơi tự do" : `Ải ${s.i + 1}${s.boss ? " 👑" : ""} · ${CHAPTERS[s.ch].name}`;
     tipMsg(tutStep ? "👆 Bấm vào ô đang nhấp nháy" : `${s.tones} tone · ${GTEXT[s.g]}`);
     $("ramp").innerHTML = rampHTML(s.tones, s.lmin, s.lmax);
     ["map", "home"].forEach(id => $(id).classList.add("gone")); $("play").classList.remove("gone"); $("ov").classList.add("gone");
-    sizeBoard(); render(); hud(); tutShow();
+    sizeBoard(); render(); hud(); tutShow(); setPause(false);
     playing = true; clearInterval(timer);
     timer = setInterval(() => {
       if (!playing || (tutStep && tutStep < 3)) return; // hướng dẫn: chưa tính giờ
@@ -527,6 +539,26 @@
     p.forEach(([r, c]) => { const t = tileAt(r, c); t.classList.remove("hint"); void t.offsetWidth; t.classList.add("hint"); });
   });
   $("againBtn").addEventListener("click", () => startStage(S));
+
+  /* Tạm dừng: dừng giờ + che mờ bàn (chống nhìn trộm rồi mới chơi tiếp) */
+  let paused = false;
+  const inGame = () => S && !$("play").classList.contains("gone") && $("ov").classList.contains("gone") && time > 0 && left > 0;
+  function setPause(on) {
+    paused = on;
+    board.classList.toggle("paused", on);
+    $("pauseBtn").textContent = on ? "▶ Tiếp tục" : "⏸ Tạm dừng";
+    $("pauseBtn").classList.toggle("main", on);
+    if (on) playing = false;
+    else if (inGame()) playing = true;
+  }
+  const togglePause = () => { if (inGame()) setPause(!paused); };
+  $("pauseBtn").addEventListener("click", togglePause);
+  $("pauseCover").addEventListener("click", e => { e.stopPropagation(); togglePause(); });
+  addEventListener("keydown", e => {
+    if ((e.code === "Space" || e.code === "Escape" || e.key === "p") && inGame() && $("setOv").classList.contains("gone")) { e.preventDefault(); togglePause(); }
+  });
+  /* Chuyển tab / thu nhỏ cửa sổ thì tự tạm dừng */
+  document.addEventListener("visibilitychange", () => { if (document.hidden && inGame() && !paused) setPause(true); });
   $("mapBtn").addEventListener("click", showHome);
 
   /* Thắng / thua */
@@ -595,7 +627,6 @@
   $("setClose").addEventListener("click", closeSet);
   $("setSave").addEventListener("click", () => { saveSet(); closeSet(); });
   $("setFree").addEventListener("click", () => { saveSet(); $("setOv").classList.add("gone"); startStage(freeStage()); });
-  $("freeBtn").addEventListener("click", () => startStage(freeStage()));
 
   /* ===================== ÂM THANH ===================== */
   let ac;
