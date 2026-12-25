@@ -49,7 +49,11 @@
   @keyframes breathe { 50% { box-shadow: 7px 7px 0 var(--k), 0 0 0 14px hsl(var(--hue) var(--sat) 72% / .18); } }
   .home-next { font-size: 16px; font-weight: 700; }
   .home-next small { display: block; font-weight: 400; opacity: .7; font-size: 13px; margin-top: 2px; }
-  .sub-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 30px; }
+  .play-mid { font: inherit; font-weight: 700; font-size: 13px; color: #fff; cursor: pointer; margin-top: 14px; padding: 6px 16px;
+    background: transparent; border: 1.5px solid rgba(255,255,255,.45); border-radius: 99px; transition: background .15s, border-color .15s; }
+  .play-mid:hover { background: rgba(255,255,255,.1); border-color: #fff; }
+  .play-mid small { font-weight: 400; opacity: .65; margin-left: 6px; }
+  .sub-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
   .sub-btns .btn { font-size: 13px; padding: 6px 14px; background: rgba(255,255,255,.92); }
   .back { align-self: flex-start; margin-bottom: 4px; }
 
@@ -84,9 +88,21 @@
   /* ===== Màn chơi ===== */
   .hud { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: center; margin: 8px 0 6px; font-size: 14px; }
   .hud b { font-variant-numeric: tabular-nums; }
+  .hud .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 99px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); }
+  .hud .tbox { font-size: 17px; padding: 3px 13px; background: rgba(255,255,255,.14); }
+  .hud .tbox b { font-size: 19px; }
+  .hud .lives { font-size: 19px; letter-spacing: 2px; line-height: 1; padding: 4px 10px; }
+  .hud .lives .on { color: #ff4d6d; text-shadow: 0 0 8px rgba(255,77,109,.5); }
+  .hud .lives .off { color: rgba(255,255,255,.18); }
+  .hud .tonechip .ramp { width: 110px; height: 10px; border-width: 1.5px; box-shadow: none; margin-left: 4px; }
+  .colchip { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin-left: 8px; padding: 3px 11px 3px 6px; border-radius: 99px;
+    font-size: 14px; font-weight: 600; background: rgba(255,255,255,.1); }
+  .colchip i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.6); }
   .timebar { width: min(560px, 94vw); height: 8px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; margin-bottom: 8px; }
   .timebar i { display: block; height: 100%; width: 100%; background: hsl(var(--hue) var(--sat) 62%); transition: width 1s linear; }
   .timebar.low i { background: #ff5a5a; }
+  .timebar.over i { background: linear-gradient(90deg, hsl(var(--hue) var(--sat) 62%), #ffd84d); }
+  .timebar.instant i { transition: none; }
   .board { position: relative; display: grid; touch-action: manipulation; }
   .cell { position: relative; }
   .t {
@@ -103,6 +119,14 @@
   .t.pop { animation: pop .25s forwards; pointer-events: none; }
   @keyframes pop { to { transform: scale(0) rotate(45deg); opacity: 0; } }
   .board.shake { animation: no .35s; }
+  /* "+3s" bay lên cạnh đồng hồ khi được cộng giờ */
+  .tbox { position: relative; }
+  .tbox.gain b { color: #7dffb0; transition: color 0s; }
+  .tbox b { transition: color .6s; }
+  .plus { position: absolute; left: 50%; bottom: 100%; z-index: 9; font-weight: 800; font-size: 15px; color: #7dffb0; white-space: nowrap;
+    pointer-events: none; text-shadow: 0 2px 0 rgba(0,0,0,.5); animation: plusUp 1s ease-out forwards; }
+  .plus.big { font-size: 20px; color: #ffe066; }
+  @keyframes plusUp { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.7); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.2); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -16px) scale(1); } }
   /* Tạm dừng: che mờ cả bàn để không nhìn được màu */
   .pausecover { position: absolute; inset: 0; z-index: 8; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
     border-radius: 18px; cursor: pointer; text-align: center; color: #fff;
@@ -121,6 +145,23 @@
   svg.line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
   svg.line polyline { fill: none; stroke: #fff; stroke-width: .14; stroke-linejoin: round; stroke-linecap: round; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  /* Điện thoại: thu gọn chữ/nút để bàn chơi to nhất có thể */
+  @media (max-width: 600px) {
+    #play.screen { padding: 8px 4px 12px; }
+    #playTitle { font-size: 17px; }
+    #play .hud { gap: 4px 10px; font-size: 12px; margin: 4px 0; }
+    #play .hud .ramp { display: none; }
+    #play .hud .chip { padding: 3px 8px; }
+    #play .hud .tbox { font-size: 14px; } #play .hud .tbox b { font-size: 16px; }
+    #play .hud .lives { font-size: 15px; }
+    .colchip { font-size: 12px; margin-left: 4px; }
+    #play .timebar { height: 6px; margin-bottom: 4px; }
+    #play .msg { font-size: 12px; min-height: 16px; margin-top: 4px; }
+    #play .msg.tip { font-size: 13px; }
+    #play .bar { gap: 6px; margin-top: 6px; }
+    #play .bar .btn { font-size: 12px; padding: 5px 10px; box-shadow: 2px 2px 0 var(--k); }
+    .t { inset: 5%; border-width: 1px; box-shadow: 1.5px 1.5px 0 var(--k); }
+  }
   .msg { min-height: 22px; margin-top: 8px; font-size: 14px; opacity: .85; text-align: center; }
 
   /* ===== Hộp thoại ===== */
@@ -159,6 +200,38 @@
   .set .ramp { width: 100%; height: 22px; margin: 4px 0 6px; }
   .note { font-size: 12.5px; opacity: .7; }
   .set .acts { margin-top: 18px; }
+
+  /* ===== Lật thẻ ===== */
+  .mboard { display: grid; gap: clamp(5px, 1.3vw, 10px); margin: 8px 0; }
+  #memoTitle { font-family: "Be Vietnam Pro", sans-serif; font-weight: 700; font-size: 22px; }
+  @media (max-width: 600px) { #memoTitle { font-size: 17px; } #memo .hud { font-size: 12px; gap: 4px 10px; } #memo.screen { padding: 8px 6px 12px; } }
+  .card { position: relative; aspect-ratio: 1; cursor: pointer; perspective: 600px; }
+  .card .in { position: absolute; inset: 0; transition: transform .35s; transform-style: preserve-3d; }
+  .card.up .in, .card.done .in { transform: rotateY(180deg); }
+  .card .face, .card .cback { position: absolute; inset: 0; border-radius: 16%; border: 2px solid var(--k); box-shadow: 3px 3px 0 var(--k);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .card .cback { display: grid; place-items: center; font-size: clamp(14px, 4vw, 28px); font-weight: 800; color: hsl(var(--hue) var(--sat) 82% / .55);
+    background: repeating-linear-gradient(45deg, hsl(var(--hue) 22% 26%) 0 8px, hsl(var(--hue) 22% 21%) 8px 16px); }
+  .card .face { transform: rotateY(180deg); background: var(--col); }
+  .card.done .face { box-shadow: 0 0 0 3px #fff, 3px 3px 0 3px var(--k); }
+  .card.done { cursor: default; animation: got .4s; }
+  @keyframes got { 50% { transform: scale(1.12); } }
+  .card.bad .in { animation: no .3s; }
+  .mboard.peek .card { cursor: default; }
+  .mpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 6px 0 4px; }
+  .mpick .btn small { display: block; font-weight: 400; font-size: 11px; }
+
+  /* 😈 Demon Mode */
+  body.demon { background: radial-gradient(circle at 50% 0%, #3a0d12, #070506 75%) fixed; }
+  body.demon #playTitle { color: #ff4d5e; text-shadow: 0 0 12px rgba(255,40,60,.6); animation: demonT 1.6s ease-in-out infinite; }
+  @keyframes demonT { 50% { text-shadow: 0 0 22px rgba(255,40,60,.95); } }
+  body.demon .timebar i { background: #ff3b4e; }
+  .demonban { position: fixed; left: 50%; top: 42%; z-index: 30; transform: translate(-50%, -50%); pointer-events: none; text-align: center;
+    font: 800 clamp(30px, 9vw, 72px)/1 "Be Vietnam Pro", sans-serif; color: #ff4d5e; letter-spacing: 2px;
+    text-shadow: 0 0 24px rgba(255,30,50,.9), 4px 4px 0 #000; white-space: nowrap; animation: demonIn 2.2s ease-out forwards; }
+  .demonban small { display: block; margin-top: 10px; font-size: .32em; letter-spacing: 0; color: #ffd0d4; }
+  @keyframes demonIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(2.4); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    20%, 30% { transform: translate(-52%, -50%); } 25%, 35% { transform: translate(-48%, -50%); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
 </style>
 </head>
 <body>
@@ -170,9 +243,10 @@
   <div class="ramp home-ramp" id="homeRamp"></div>
   <button class="play-big" id="playBig" type="button"><span class="ico">▶</span>CHƠI</button>
   <div class="home-next" id="homeNext"></div>
+  <button class="play-mid" id="mapOpen" type="button">🗺️ Vượt ải</button>
   <div class="sub-btns">
-    <button class="btn" id="mapOpen" type="button">🗺️ Vượt ải</button>
     <button class="btn" id="setBtn" type="button">⚙️ Cài đặt</button>
+    <button class="btn" id="memoBtn" type="button">🃏 Lật thẻ</button>
     <button class="btn" id="tutBtn" type="button">❓ Cách chơi</button>
   </div>
 </div>
@@ -192,11 +266,11 @@
 <div class="screen gone" id="play">
   <h1 id="playTitle">Ải 1</h1>
   <div class="hud">
-    <span>⏱ <b id="time">0:00</b></span>
-    <span>Còn <b id="left">0</b> ô</span>
-    <span>Điểm <b id="score">0</b></span>
-    <span>Tone <b id="tones">0</b></span>
-    <span class="ramp" id="ramp" title="Các tone của ải này"></span>
+    <span class="chip tbox" id="tbox">⏱ <b id="time">0:00</b></span>
+    <span class="chip lives" id="lives"></span>
+    <span class="chip">Còn <b id="left">0</b> ô</span>
+    <span class="chip">Điểm <b id="score">0</b></span>
+    <span class="chip tonechip"><b id="tones">0</b> tone <span class="ramp" id="ramp" title="Các tone của bàn này"></span></span>
   </div>
   <div class="timebar" id="timebar"><i id="timefill"></i></div>
   <div class="board" id="board"><svg class="line" id="line"><polyline id="poly" points=""/></svg><div class="finger" id="finger">👆</div><div class="pausecover" id="pauseCover"><span class="pi">⏸</span><b>Đang tạm dừng</b><small>Bấm vào đây hoặc phím Space để chơi tiếp</small></div></div>
@@ -207,6 +281,24 @@
     <button class="btn" id="shufBtn" type="button">🔀 Đảo</button>
     <button class="btn" id="againBtn" type="button">↻ Chơi lại</button>
     <button class="btn main" id="mapBtn" type="button">🏠 Trang chủ</button>
+  </div>
+</div>
+
+<!-- ===== Lật thẻ ===== -->
+<div class="screen gone" id="memo">
+  <h1 id="memoTitle">🃏 Lật thẻ</h1>
+  <div class="hud">
+    <span>⏱ <b id="mTime">0:00</b></span>
+    <span>Lượt <b id="mMoves">0</b></span>
+    <span>Còn <b id="mLeft">0</b> cặp</span>
+    <span>Tone <b id="mTones">0</b></span>
+  </div>
+  <div class="mboard" id="mboard"></div>
+  <div class="msg" id="mMsg"></div>
+  <div class="bar">
+    <button class="btn" id="mLevels" type="button">📋 Chọn màn</button>
+    <button class="btn" id="mRestart" type="button">↻ Chơi lại</button>
+    <button class="btn main" id="mHome" type="button">🏠 Trang chủ</button>
   </div>
 </div>
 
@@ -273,6 +365,38 @@
   }
   const freeStage = () => ({ free: true, i: -1, R: 10, C: 16, g: "none", tones: CFG.tones, lmin: CFG.lmin, lmax: CFG.lmax, time: 600, hints: 3, shufs: 3 });
 
+  /* ===================== VÔ TẬN (sinh tồn) ===================== */
+  // Một đồng hồ chung cho cả lượt: mỗi cặp ăn được cộng giây, ăn hết bàn được thưởng thêm rồi sang bàn mới ngay.
+  // 3 mạng: hết giờ mất 1 mạng và được +60s. Bàn đầu 24 tone, mỗi bàn +6 tone, khoảng sáng hẹp dần, ô dồn kiểu ngẫu nhiên, giây thưởng giảm dần.
+  // Mỗi bàn đổi sang một màu ngẫu nhiên; trúng Xám là Demon Mode.
+  const EGRAV = ["none", "down", "left", "up", "right", "center", "out"];
+  const EMAX = 150; // đồng hồ tối đa (giây)
+  // Mỗi bàn một màu ngẫu nhiên (không trùng bàn trước). Trúng Xám = 😈 Demon Mode: ô tối gần như đen, điểm x2.
+  // Bàn 1 dùng màu người chơi chọn; Demon Mode chỉ có từ bàn 4. Càng về sau màu càng nhạt (khó phân biệt hơn).
+  function endlessCol(n, prev) {
+    const DEMON = THEMES.length - 1;
+    let i;
+    if (n === 1) i = THEMES[CFG.preset] && CFG.preset !== DEMON ? CFG.preset : 0;
+    else if (n >= 4 && prev !== "Xám" && Math.random() < .12) i = DEMON; // ~12% mỗi bàn, không 2 bàn Demon liền nhau
+    else do i = rand(DEMON); while (THEMES[i][0] === prev);
+    const [name, hue, sat] = THEMES[i];
+    return { name, hue, sat: Math.round(sat * Math.max(.6, 1 - Math.max(0, n - 10) * .03)), demon: i === DEMON };
+  }
+  function endless(n, run = { score: 0, time: 120, hints: 3, shufs: 3, lives: 3 }) {
+    const e = endlessRaw(n, run);
+    if (e.col.demon) { e.lmin = Math.max(14, e.lmin - 26); e.lmax = Math.max(e.lmin + 22, e.lmax - 34); e.col.name = "😈 Demon Mode"; }
+    return e;
+  }
+  function endlessRaw(n, run) {
+    // Bàn 1: 8×12, 24 tone; khó dần đều sau mỗi bàn
+    const [R, C] = n <= 3 ? [8, 12] : n <= 6 ? [10, 14] : [10, 16], pairs = R * C / 2;
+    return { endless: true, i: -1, n, run, R, C, g: n <= 2 ? "none" : EGRAV[rand(EGRAV.length)],
+      tones: Math.min(pairs, 24 + (n - 1) * 6),
+      lmin: Math.min(60, 34 + (n - 1) * 2), lmax: Math.max(80, 92 - (n - 1)),
+      time: run.time, max: EMAX, bar: 120, lives: run.lives ?? 3, carry: run.score, hints: run.hints, shufs: run.shufs,
+      bonus: Math.max(1.2, 4 - (n - 1) * .25), clear: Math.max(8, 20 - (n - 1)), col: endlessCol(n, run.prev) };
+  }
+
   /* ===================== LƯU CÀI ĐẶT + TIẾN ĐỘ ===================== */
   const THEMES = [["Hồng", 340, 72], ["Đỏ", 0, 75], ["Cam", 22, 85], ["Vàng", 45, 90], ["Xanh lá", 145, 55], ["Ngọc", 175, 60], ["Xanh dương", 215, 70], ["Tím", 270, 60], ["Xám", 0, 0]];
   const DEFAULT = { hue: 340, sat: 72, preset: 0, tones: 40, lmin: 40, lmax: 90 };
@@ -280,8 +404,9 @@
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let CFG = load("pk1tone", DEFAULT);
   let PROG = load("pk1tone-ai", { un: 1, st: [], best: [] });
-  const shade = (v, n, lmin, lmax, cfg = CFG) => `hsl(${cfg.hue} ${cfg.sat}% ${n < 2 ? lmin : lmin + (v - 1) * (lmax - lmin) / (n - 1)}%)`;
-  function applyThemeVars() { document.documentElement.style.setProperty("--hue", CFG.hue); document.documentElement.style.setProperty("--sat", CFG.sat + "%"); }
+  let COL = CFG; // màu đang dùng (vô tận đổi màu theo chặng)
+  const shade = (v, n, lmin, lmax, cfg = COL) => `hsl(${cfg.hue} ${cfg.sat}% ${n < 2 ? lmin : lmin + (v - 1) * (lmax - lmin) / (n - 1)}%)`;
+  function applyThemeVars() { document.documentElement.style.setProperty("--hue", COL.hue); document.documentElement.style.setProperty("--sat", COL.sat + "%"); }
   const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   const rampHTML = (n, lmin, lmax, cfg) => Array.from({ length: n }, (_, i) => `<i style="background:${shade(i + 1, n, lmin, lmax, cfg)}"></i>`).join("");
   const starsHTML = n => [1, 2, 3].map(k => `<span class="${k <= n ? "" : "off"}">⭐</span>`).join("");
@@ -311,18 +436,19 @@
   /* Màn chính: nút CHƠI vào thẳng ải đang tới lượt */
   const nextIdx = () => Math.min(PROG.un, N) - 1;
   function renderHome() {
-    const f = freeStage(), n = stage(nextIdx()), total = PROG.st.reduce((a, b) => a + (b || 0), 0);
-    $("homeRamp").innerHTML = rampHTML(f.tones, f.lmin, f.lmax);
-    $("homeNext").innerHTML = `🎲 Chơi tự do<small>${f.R}×${f.C} ô · ${f.tones} tone · đổi màu/tone trong ⚙️</small>`;
-    $("mapOpen").textContent = `🗺️ Vượt ải · Ải ${n.i + 1} · ⭐ ${total}/90`;
+    const n = stage(nextIdx()), total = PROG.st.reduce((a, b) => a + (b || 0), 0), e = endless(1), eb = PROG.eb || { n: 0, sc: 0 };
+    $("homeRamp").innerHTML = rampHTML(e.tones, e.lmin, e.lmax, e.col);
+    $("homeNext").innerHTML = `♾️ Vô tận${eb.n ? `<small>🏅 ${eb.n} bàn · ${eb.sc} điểm</small>` : ""}`;
+    $("mapOpen").innerHTML = `🗺️ Vượt ải<small>Ải ${n.i + 1}</small>`;
+    $("memoBtn").textContent = `🃏 Lật thẻ · Màn ${PROG.mun || 1}`;
   }
   function showHome() {
-    playing = false; clearInterval(timer);
-    ["play", "map"].forEach(id => $(id).classList.add("gone")); $("ov").classList.add("gone"); $("home").classList.remove("gone");
+    playing = false; clearInterval(timer); COL = CFG; applyThemeVars(); document.body.classList.remove("demon"); document.querySelectorAll(".demonban").forEach(e => e.remove());
+    clearInterval(mTimer); ["play", "map", "memo"].forEach(id => $(id).classList.add("gone")); $("ov").classList.add("gone"); $("home").classList.remove("gone");
     renderHome(); scrollTo(0, 0);
   }
-  /* Nút CHƠI luôn vào chế độ tự do (lần đầu sẽ có hướng dẫn ngay trên bàn) */
-  $("playBig").addEventListener("click", () => startStage(freeStage()));
+  /* Nút CHƠI vào chế độ vô tận (lần đầu sẽ có hướng dẫn ngay trên bàn) */
+  $("playBig").addEventListener("click", () => startStage(endless(1)));
   $("mapOpen").addEventListener("click", showMap);
   $("tutBtn").addEventListener("click", () => { tutForce = true; startStage(stage(0)); });
   $("mapBack").addEventListener("click", showHome);
@@ -373,36 +499,59 @@
   const board = $("board");
 
   function startStage(s) {
-    S = s; R = s.R; C = s.C;
+    S = s; COL = s.col || CFG; applyThemeVars();
+    $("againBtn").textContent = s.endless ? "↻ Chơi lại từ bàn 1" : "↻ Chơi lại";
+    /* Màn hình dọc (điện thoại): xoay bàn thành cột dài để ô to hơn */
+    const port = innerHeight > innerWidth * 1.05;
+    R = port ? s.C : s.R; C = port ? s.R : s.C;
     const pairs = R * C / 2, vals = [];
     for (let p = 0; p < pairs; p++) { const v = (p % s.tones) + 1; vals.push(v, v); }
     for (let i = vals.length - 1; i > 0; i--) { const j = rand(i + 1); [vals[i], vals[j]] = [vals[j], vals[i]]; }
     G = Array.from({ length: R + 2 }, () => Array(C + 2).fill(0));
     let i = 0;
     for (let r = 1; r <= R; r++) for (let c = 1; c <= C; c++) G[r][c] = vals[i++];
-    left = R * C; sel = null; busy = false; score = 0; hints = s.hints; shufs = s.shufs; time = s.time;
+    left = R * C; sel = null; busy = false; score = s.carry || 0; hints = s.hints; shufs = s.shufs; time = s.time;
     if (!findAnyPair()) shuffle(true);
-    tutStep = (s.free ? !PROG.tut : s.i === 0 && (!PROG.tut || tutForce)) ? 1 : 0; tutForce = false;
+    tutStep = (s.free || s.endless ? !PROG.tut : s.i === 0 && (!PROG.tut || tutForce)) ? 1 : 0; tutForce = false;
     if (tutStep) tutPair = findAnyPair();
-    $("playTitle").textContent = s.free ? "🎲 Chơi tự do" : `Ải ${s.i + 1}${s.boss ? " 👑" : ""} · ${CHAPTERS[s.ch].name}`;
-    tipMsg(tutStep ? "👆 Bấm vào ô đang nhấp nháy" : `${s.tones} tone · ${GTEXT[s.g]}`);
+    $("playTitle").textContent = s.endless ? "" : s.free ? "🎲 Chơi tự do" : `Ải ${s.i + 1}${s.boss ? " 👑" : ""} · ${CHAPTERS[s.ch].name}`;
+    setTitle();
+    tipMsg(tutStep ? "👆 Bấm vào ô đang nhấp nháy" : `${s.endless ? `${s.clearGot ? `✅ +${s.clearGot}s · ` : ""}${s.col.demon ? "😈 DEMON MODE · điểm x2 · " : ""}mỗi cặp +${s.bonus.toFixed(1).replace(".0", "")}s · ` : ""}${s.tones} tone · ${GTEXT[s.g]}`);
     $("ramp").innerHTML = rampHTML(s.tones, s.lmin, s.lmax);
     ["map", "home"].forEach(id => $(id).classList.add("gone")); $("play").classList.remove("gone"); $("ov").classList.add("gone");
+    $("timebar").classList.add("instant");
     sizeBoard(); render(); hud(); tutShow(); setPause(false);
+    void $("timebar").offsetWidth; $("timebar").classList.remove("instant");
+    if (s.endless && s.clearGot) setTimeout(() => flyBonus(s.clearGot, true), 150);
+    document.querySelectorAll(".demonban").forEach(e => e.remove());
+    document.body.classList.toggle("demon", !!s.col?.demon);
+    if (s.col?.demon) demonBanner();
+    runTimer();
+  }
+  function runTimer() {
     playing = true; clearInterval(timer);
     timer = setInterval(() => {
       if (!playing || (tutStep && tutStep < 3)) return; // hướng dẫn: chưa tính giờ
-      time--; hud();
+      time = Math.max(0, time - 1); hud();
       if (time <= 20 && time > 0) beep(900, .03);
       if (time <= 0) { playing = false; clearInterval(timer); lose(); }
     }, 1000);
   }
+  const heartsTxt = n => "❤️".repeat(n) + "🖤".repeat(Math.max(0, 3 - n));
+  const setTitle = () => {
+    $("lives").style.display = S.endless ? "" : "none";
+    if (!S.endless) return;
+    $("playTitle").innerHTML = `♾️ Bàn ${S.n} <span class="colchip"><i style="background:hsl(${S.col.hue} ${S.col.sat}% ${S.col.demon ? 30 : 60}%)"></i>${S.col.name}</span>`;
+    $("lives").innerHTML = `<span class="on">${"♥".repeat(S.lives)}</span><span class="off">${"♥".repeat(Math.max(0, 3 - S.lives))}</span>`;
+  };
   function sizeBoard() {
-    const ratio = (C + 2) / (R + 2);
-    const w = Math.min(innerWidth * .98, (innerHeight - 230) * ratio, (C + 2) * 74);
+    /* Viền trống ngoài cùng chỉ rộng nửa ô, nhường chỗ cho ô thật */
+    const ratio = (C + 1) / (R + 1);
+    const rest = [...$("play").children].filter(e => e !== board).reduce((a, e) => a + e.offsetHeight, 0) + 84;
+    const w = Math.max(160, Math.min(innerWidth - 8, (innerHeight - rest) * ratio, (C + 1) * 74));
     board.style.width = w + "px"; board.style.height = (w / ratio) + "px";
-    board.style.gridTemplateColumns = `repeat(${C + 2}, 1fr)`; board.style.gridTemplateRows = `repeat(${R + 2}, 1fr)`;
-    $("line").setAttribute("viewBox", `0 0 ${C + 2} ${R + 2}`);
+    board.style.gridTemplateColumns = `.5fr repeat(${C}, 1fr) .5fr`; board.style.gridTemplateRows = `.5fr repeat(${R}, 1fr) .5fr`;
+    $("line").setAttribute("viewBox", `.5 .5 ${C + 1} ${R + 1}`);
   }
   function render() {
     board.querySelectorAll(".cell").forEach(e => e.remove());
@@ -421,11 +570,23 @@
     board.appendChild(frag);
   }
   const tileAt = (r, c) => board.querySelector(`.t[data-r="${r}"][data-c="${c}"]`);
+  function demonBanner() {
+    const b = document.createElement("div"); b.className = "demonban"; b.innerHTML = "😈 DEMON MODE<small>ô tối như mực · điểm x2</small>";
+    document.body.appendChild(b); setTimeout(() => b.remove(), 2200);
+    [110, 90, 70].forEach((f, i) => setTimeout(() => beep(f, .25, "sawtooth"), i * 180));
+  }
+  function flyBonus(sec, big = false) {
+    const box = $("tbox"), el = document.createElement("span");
+    el.className = "plus" + (big ? " big" : ""); el.textContent = `+${(Math.round(sec * 10) / 10).toString()}s`;
+    box.appendChild(el); setTimeout(() => el.remove(), 1000);
+    box.classList.add("gain"); clearTimeout(flyBonus.t); flyBonus.t = setTimeout(() => box.classList.remove("gain"), 250);
+  }
   function hud() {
-    $("time").textContent = fmt(time); $("left").textContent = left; $("score").textContent = score; $("tones").textContent = S.tones;
+    $("time").textContent = fmt(Math.ceil(time)); $("left").textContent = left; $("score").textContent = score; $("tones").textContent = S.tones;
     $("hintBtn").textContent = `💡 Gợi ý (${hints})`; $("hintBtn").disabled = !hints;
     $("shufBtn").textContent = `🔀 Đảo (${shufs})`; $("shufBtn").disabled = !shufs;
-    $("timefill").style.width = (time / S.time * 100) + "%";
+    $("timefill").style.width = Math.min(100, time / (S.bar || S.time) * 100) + "%";
+    $("timebar").classList.toggle("over", !!S.bar && time > S.bar);
     $("timebar").classList.toggle("low", time <= 20);
   }
 
@@ -494,7 +655,8 @@
     beep(520 + G[r][c] / S.tones * 600, .08); setTimeout(() => beep(990, .06), 70);
     setTimeout(() => {
       G[sr][sc] = 0; G[r][c] = 0; left -= 2; sel = null;
-      score += 10 + Math.floor(S.tones / 4);
+      score += (10 + Math.floor(S.tones / 4)) * (S.col?.demon ? 2 : 1);
+      if (S.endless) { const add = Math.min(S.max, time + S.bonus) - time; time += add; if (add > 0) flyBonus(add); }
       $("poly").setAttribute("points", "");
       gravity();
       if (!left) { render(); hud(); busy = false; win(); return; }
@@ -538,7 +700,7 @@
     hints--; hud();
     p.forEach(([r, c]) => { const t = tileAt(r, c); t.classList.remove("hint"); void t.offsetWidth; t.classList.add("hint"); });
   });
-  $("againBtn").addEventListener("click", () => startStage(S));
+  $("againBtn").addEventListener("click", () => startStage(S.endless ? endless(1) : S));
 
   /* Tạm dừng: dừng giờ + che mờ bàn (chống nhìn trộm rồi mới chơi tiếp) */
   let paused = false;
@@ -565,8 +727,16 @@
   function win() {
     playing = false; clearInterval(timer);
     const frac = time / S.time, stars = frac >= .5 ? 3 : frac >= .25 ? 2 : 1;
-    score += time * 3 + stars * 100;
+    if (!S.endless) score += time * 3 + stars * 100;
     [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .1), i * 110));
+    if (S.endless) {
+      const n = S.n, got = S.clear, sc = score + n * 50;
+      saveEndBest(n, sc);
+      const nx = endless(n + 1, { score: sc, time: Math.min(EMAX, time + got), hints: Math.min(5, hints + 1), shufs: Math.min(4, shufs + (n % 2 ? 0 : 1)), prev: S.col.name.includes("Demon") ? "Xám" : S.col.name, lives: S.lives });
+      nx.clearGot = got;
+      startStage(nx);
+      return;
+    }
     if (S.free) {
       dialog("Xong! 🎉", `<div class="bigstars">${starsHTML(stars)}</div><p>${S.tones} tone · còn dư <b>${fmt(time)}</b> · <b>${score}</b> điểm</p>`,
         [["↻ Chơi lại", () => startStage(freeStage()), true], ["🏠 Trang chủ", showHome]]);
@@ -582,8 +752,27 @@
       last ? [["🏠 Trang chủ", showHome, true], ["↻ Chơi lại", () => startStage(S)]]
            : [["Ải tiếp ›", () => startStage(stage(i + 1)), true], ["↻ Chơi lại", () => startStage(S)], ["🏠 Trang chủ", showHome]]);
   }
+  function saveEndBest(n, sc) {
+    const eb = PROG.eb || { n: 0, sc: 0 };
+    if (n > eb.n || (n === eb.n && sc > eb.sc)) { PROG.eb = { n, sc }; save("pk1tone-ai", PROG); return true; }
+    return false;
+  }
   function lose() {
     beep(220, .15, "sawtooth"); setTimeout(() => beep(160, .2, "sawtooth"), 160);
+    if (S.endless && S.lives > 1) {
+      S.lives--; setTitle();
+      dialog("Hết giờ ⏰ · mất 1 mạng 💔", `<p>Còn lại <b>${heartsTxt(S.lives)}</b></p><p>Được thêm <b>+60s</b>, chơi tiếp bàn ${S.n} (còn ${left} ô)</p>`,
+        [["▶ Chơi tiếp (+60s)", () => { $("ov").classList.add("gone"); time = 60; hud(); flyBonus(60, true); runTimer(); }, true], ["🏠 Trang chủ", showHome]]);
+      return;
+    }
+    if (S.endless) {
+      if (S.n > 1) saveEndBest(S.n - 1, score);
+      const best = PROG.eb || { n: 0, sc: 0 }, rec = S.n > 1 && best.n === S.n - 1 && best.sc === score;
+      dialog("Hết mạng 💀", `<p>Bạn qua được <b>${S.n - 1}</b> bàn · <b>${score}</b> điểm<br>(bàn ${S.n} còn ${left} ô, ${S.tones} tone)</p>
+        <p>${rec ? "🏅 Kỷ lục mới!" : `🏅 Kỷ lục: qua <b>${best.n}</b> bàn · ${best.sc} điểm`}</p>`,
+        [["↻ Chơi lại", () => startStage(endless(1)), true], ["🏠 Trang chủ", showHome]]);
+      return;
+    }
     dialog("Hết giờ ⏰", `<p>Còn <b>${left}</b> ô chưa ăn.<br>Các tone sát nhau quá phải không 😏</p>`,
       [["↻ Chơi lại", () => startStage(S), true], ["🏠 Trang chủ", showHome]]);
   }
@@ -619,7 +808,7 @@
   }
   function closeSet() { $("setOv").classList.add("gone"); playing = wasPlaying; }
   function saveSet() {
-    CFG = { ...draft }; save("pk1tone", CFG); applyThemeVars();
+    CFG = { ...draft }; COL = CFG; save("pk1tone", CFG); applyThemeVars();
     if (S && !$("play").classList.contains("gone")) { render(); $("ramp").innerHTML = rampHTML(S.tones, S.lmin, S.lmax); }
     renderMap(); renderHome();
   }
@@ -639,7 +828,96 @@
     } catch (e) {}
   }
 
-  addEventListener("resize", () => { if (S) sizeBoard(); });
+  /* ===================== LẬT THẺ (trò phụ) ===================== */
+  // Thẻ úp mặt, mỗi cặp là một tone. Đầu màn được nhìn trộm vài giây rồi úp lại, phải nhớ vị trí.
+  // Màn càng cao: nhiều thẻ hơn, tone sát nhau hơn, thời gian nhìn trộm ngắn hơn. Mỗi màn một màu.
+  const MSIZES = [[3, 4], [4, 4], [4, 5], [4, 6], [5, 6], [6, 6], [6, 7], [6, 8], [7, 8], [8, 8]];
+  const MN = MSIZES.length;
+  function memoLevel(lv) {
+    const [R0, C0] = MSIZES[lv - 1], pairs = R0 * C0 / 2;
+    const start = THEMES[CFG.preset] ? CFG.preset : 0, [name, hue, sat] = THEMES[(start + lv - 1) % THEMES.length];
+    return { lv, R0, C0, pairs, tones: pairs, lmin: Math.min(52, 30 + (lv - 1) * 2.5), lmax: Math.max(84, 92 - (lv - 1)),
+      peek: Math.max(1500, 4000 - (lv - 1) * 280), col: { name, hue, sat } };
+  }
+  let M = null, mTimer = null;
+  const mb = $("mboard");
+  function memoStart(lv) {
+    clearInterval(mTimer);
+    const L = memoLevel(lv), port = innerHeight > innerWidth * 1.05;
+    const R = port ? Math.max(L.R0, L.C0) : Math.min(L.R0, L.C0), C = L.pairs * 2 / R;
+    const vals = [];
+    for (let v = 1; v <= L.pairs; v++) vals.push(v, v);
+    for (let i = vals.length - 1; i > 0; i--) { const j = rand(i + 1); [vals[i], vals[j]] = [vals[j], vals[i]]; }
+    M = { ...L, R, C, vals, open: [], done: 0, moves: 0, sec: 0, lock: true };
+    COL = L.col; applyThemeVars();
+    ["home", "map", "play"].forEach(id => $(id).classList.add("gone")); $("ov").classList.add("gone"); $("memo").classList.remove("gone");
+    $("memoTitle").textContent = `🃏 Lật thẻ · Màn ${lv}/${MN} · ${L.col.name}`;
+    mb.innerHTML = vals.map((v, i) => `<div class="card up" data-i="${i}"><div class="in"><div class="cback">?</div><div class="face" style="--col:${shade(v, L.tones, L.lmin, L.lmax)}"></div></div></div>`).join("");
+    mb.style.gridTemplateColumns = `repeat(${C}, 1fr)`; mb.classList.add("peek");
+    memoSize(); memoHud();
+    $("mMsg").textContent = `👀 Nhớ kỹ vị trí các màu... (${(L.peek / 1000).toFixed(1)} giây)`;
+    setTimeout(() => {
+      if (M.lv !== lv || $("memo").classList.contains("gone")) return;
+      mb.querySelectorAll(".card").forEach(c => c.classList.remove("up")); mb.classList.remove("peek");
+      M.lock = false; $("mMsg").textContent = "Lật 2 thẻ cùng tone để ăn cặp";
+      mTimer = setInterval(() => { M.sec++; memoHud(); }, 1000);
+    }, L.peek);
+  }
+  function memoSize() {
+    if (!M) return;
+    const rest = [...$("memo").children].filter(e => e !== mb).reduce((a, e) => a + e.offsetHeight, 0) + 70;
+    const w = Math.max(160, Math.min(innerWidth - 12, (innerHeight - rest) * M.C / M.R, M.C * 110));
+    mb.style.width = w + "px";
+  }
+  function memoHud() {
+    $("mTime").textContent = fmt(M.sec); $("mMoves").textContent = M.moves; $("mLeft").textContent = M.pairs - M.done; $("mTones").textContent = M.tones;
+  }
+  mb.addEventListener("click", e => {
+    const c = e.target.closest(".card"); if (!c || !M || M.lock || c.classList.contains("up") || c.classList.contains("done")) return;
+    c.classList.add("up"); beep(600, .03); M.open.push(c);
+    if (M.open.length < 2) return;
+    M.moves++; memoHud();
+    const [a, b] = M.open; M.open = [];
+    if (M.vals[a.dataset.i] === M.vals[b.dataset.i]) {
+      setTimeout(() => { a.classList.add("done"); b.classList.add("done"); beep(880, .06); }, 250);
+      M.done++; memoHud();
+      if (M.done === M.pairs) { M.lock = true; clearInterval(mTimer); setTimeout(memoWin, 650); }
+    } else {
+      M.lock = true;
+      setTimeout(() => { [a, b].forEach(x => x.classList.add("bad")); beep(240, .06, "triangle"); }, 380);
+      setTimeout(() => { [a, b].forEach(x => x.classList.remove("up", "bad")); M.lock = false; }, 950);
+    }
+  });
+  function memoWin() {
+    const stars = M.moves <= M.pairs * 1.5 ? 3 : M.moves <= M.pairs * 2.2 ? 2 : 1, lv = M.lv;
+    PROG.mb ||= []; PROG.ms ||= [];
+    const rec = !PROG.mb[lv - 1] || M.moves < PROG.mb[lv - 1];
+    if (rec) PROG.mb[lv - 1] = M.moves;
+    PROG.ms[lv - 1] = Math.max(PROG.ms[lv - 1] || 0, stars);
+    PROG.mun = Math.max(PROG.mun || 1, Math.min(MN, lv + 1)); save("pk1tone-ai", PROG);
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .1), i * 110));
+    const last = lv === MN;
+    dialog(last ? "Phá đảo Lật thẻ! 🧠" : `Qua màn ${lv}! 🎉`,
+      `<div class="bigstars">${starsHTML(stars)}</div>
+       <p><b>${M.moves}</b> lượt · ${fmt(M.sec)}${rec ? " · 🏅 kỷ lục mới" : ` · kỷ lục ${PROG.mb[lv - 1]} lượt`}</p>
+       <p style="opacity:.75">⭐⭐⭐ khi lật không quá ${Math.floor(M.pairs * 1.5)} lượt</p>`,
+      last ? [["↻ Chơi lại", () => memoStart(lv), true], ["🏠 Trang chủ", showHome]]
+           : [[`Màn ${lv + 1} ›`, () => memoStart(lv + 1), true], ["↻ Chơi lại", () => memoStart(lv)], ["🏠 Trang chủ", showHome]]);
+  }
+  function memoPick() {
+    const un = PROG.mun || 1;
+    dialog("🃏 Chọn màn Lật thẻ", `<div class="mpick">${MSIZES.map(([r, c], i) => {
+      const lv = i + 1, lock = lv > un;
+      return `<button class="btn${lv === un ? " main" : ""}" data-lv="${lv}" ${lock ? "disabled" : ""}>${lock ? "🔒" : lv} <small>${r * c} thẻ ${PROG.ms?.[i] ? "⭐".repeat(PROG.ms[i]) : ""}</small></button>`;
+    }).join("")}</div>`, [["🏠 Trang chủ", showHome]]);
+    $("ovBody").querySelectorAll("[data-lv]").forEach(b => b.onclick = () => memoStart(+b.dataset.lv));
+  }
+  $("memoBtn").addEventListener("click", () => memoStart(PROG.mun || 1));
+  $("mRestart").addEventListener("click", () => memoStart(M.lv));
+  $("mHome").addEventListener("click", showHome);
+  $("mLevels").addEventListener("click", memoPick);
+
+  addEventListener("resize", () => { if (S) sizeBoard(); memoSize(); });
   applyThemeVars(); renderMap(); renderHome();
 </script>
 </body>
