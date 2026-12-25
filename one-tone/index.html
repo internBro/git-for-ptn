@@ -182,6 +182,7 @@
   .mode:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--k); }
   .mode:active { transform: translate(5px, 5px); box-shadow: none; }
   .mode .mi { font-size: 40px; line-height: 1.1; }
+  .mode { justify-content: center; min-height: 112px; }
   .mode b { font-size: 21px; font-weight: 800; }
   .mode small { font-size: 12.5px; opacity: .7; line-height: 1.35; }
   .mode em { font-style: normal; font-size: 12px; font-weight: 700; margin-top: 6px; padding: 3px 10px; border-radius: 99px; background: rgba(0,0,0,.07); }
@@ -461,10 +462,8 @@
   function modePick() {
     const n = stage(nextIdx()), total = PROG.st.reduce((a, b) => a + (b || 0), 0), eb = PROG.eb || { n: 0, sc: 0 };
     dialog("Chọn chế độ", `<div class="modes">
-        <button class="mode" type="button" data-m="easy"><span class="mi">🌱</span><b>Dễ</b>
-          <small>Vượt ải từ dễ đến khó</small><em>Ải ${n.i + 1}/${N} · ⭐ ${total}/90</em></button>
-        <button class="mode hard" type="button" data-m="endless"><span class="mi">♾️</span><b>Vô tận</b>
-          <small>Sinh tồn · ❤️ 3 mạng · có 😈 Demon</small><em>${eb.n ? `🏅 ${eb.n} bàn · ${eb.sc} điểm` : "Chưa có kỷ lục"}</em></button>
+        <button class="mode" type="button" data-m="easy"><b>Dễ</b></button>
+        <button class="mode hard" type="button" data-m="endless"><span class="mi">♾️</span><b>Khó</b></button>
       </div>`,
       [["🗺️ Chọn ải", showMap], ["Đóng", () => $("ov").classList.add("gone")]]);
     $("ovBody").querySelector('[data-m="easy"]').onclick = () => startStage(stage(nextIdx()));
