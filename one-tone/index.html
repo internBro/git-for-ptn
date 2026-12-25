@@ -176,7 +176,7 @@
   .box p { margin: 0 0 18px; line-height: 1.55; font-size: 15px; }
   .box .ramp { margin: 0 auto 16px; width: 260px; height: 18px; }
   .box .acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 18px; }
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 6px 0 18px; }
   .mode { font: inherit; color: var(--k); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 16px 10px 14px;
     background: #fff; border: 3px solid var(--k); border-radius: 18px; box-shadow: 5px 5px 0 var(--k); transition: transform .1s; }
   .mode:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--k); }
@@ -188,6 +188,16 @@
   .mode em { font-style: normal; font-size: 12px; font-weight: 700; margin-top: 6px; padding: 3px 10px; border-radius: 99px; background: rgba(0,0,0,.07); }
   .mode:not(.hard) { background: #eafbe9; }
   .mode.hard { background: hsl(var(--hue) var(--sat) 92%); }
+  .mode.free { background: #eef0ff; }
+  .cpick { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 4px 0 16px; }
+  .cp-sw { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--k); cursor: pointer; box-shadow: 2px 2px 0 var(--k); padding: 0; position: relative;
+    display: grid; place-items: center; font-size: 18px; background: #fff; }
+  .cp-sw.on { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--k); }
+  .cp-tone { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; font-size: 14px; }
+  .cp-tone input { flex: 1; accent-color: var(--k); }
+  .cp-note { font-size: 13px !important; opacity: .7; margin: 0 0 14px !important; min-height: 18px; }
+  .cp-custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  @media (max-width: 420px) { .modes { gap: 8px; } .mode { min-height: 96px; padding: 12px 4px; } .mode b { font-size: 18px; } .mode .mi { font-size: 32px; } }
   .bigstars { font-size: 40px; letter-spacing: 6px; margin: 2px 0 10px; }
   .bigstars .off { filter: grayscale(1); opacity: .25; }
   .bigstars span { display: inline-block; animation: starIn .45s cubic-bezier(.3,1.8,.5,1) backwards; }
@@ -289,6 +299,7 @@
   <div class="msg" id="msg"></div>
   <div class="bar">
     <button class="btn" id="pauseBtn" type="button">⏸ Tạm dừng</button>
+    <button class="btn" id="colorBtn" type="button">🎨 Tuỳ chỉnh</button>
     <button class="btn" id="hintBtn" type="button">💡 Gợi ý</button>
     <button class="btn" id="shufBtn" type="button">🔀 Đảo</button>
     <button class="btn" id="againBtn" type="button">↻ Chơi lại</button>
@@ -326,7 +337,7 @@
 <!-- ===== Cài đặt ===== -->
 <div class="overlay gone" id="setOv">
   <div class="box set">
-    <h2>⚙️ Cài đặt</h2>
+    <h2 id="setTitle">⚙️ Cài đặt</h2>
     <div class="row">
       <span class="lbl">🎨 Màu (dùng cho mọi ải)</span>
       <div class="swatches" id="swatches">
@@ -334,7 +345,7 @@
       </div>
     </div>
     <div class="row">
-      <span class="lbl">🎲 Chơi tự do · bàn 10 × 16</span>
+      <span class="lbl">🎨 Cổ điển · bàn tự giãn theo số tone</span>
       <div class="slide"><span>Số tone</span><input type="range" id="toneIn" min="2" max="80"><b id="toneVal"></b></div>
       <div class="slide"><span>Tối nhất</span><input type="range" id="lminIn" min="5" max="85"><b id="lminVal"></b></div>
       <div class="slide"><span>Sáng nhất</span><input type="range" id="lmaxIn" min="20" max="98"><b id="lmaxVal"></b></div>
@@ -345,7 +356,7 @@
     </div>
     <div class="acts">
       <button class="btn main" id="setSave" type="button">Lưu</button>
-      <button class="btn" id="setFree" type="button">🎲 Lưu &amp; chơi tự do</button>
+      <button class="btn" id="setFree" type="button">🎨 Lưu &amp; chơi Cổ điển</button>
       <button class="btn" id="setClose" type="button">Đóng</button>
     </div>
   </div>
@@ -375,7 +386,18 @@
     const time = Math.round(pairs * (7.5 - t * 3) * (boss ? .9 : 1) / 5) * 5;
     return { i, ch, k, boss, R: c.R, C: c.C, g: c.g[k % c.g.length], tones, lmin, lmax, time, hints: boss ? 1 : 3, shufs: boss ? 2 : 3 };
   }
-  const freeStage = () => ({ free: true, i: -1, R: 10, C: 16, g: "none", tones: CFG.tones, lmin: CFG.lmin, lmax: CFG.lmax, time: 600, hints: 3, shufs: 3 });
+  /* ===================== CỔ ĐIỂN (kiểu Pikachu) ===================== */
+  // Màu + số tone tự chọn (đổi màu được giữa trận). Màn nối màn: ô dồn đổi kiểu theo màn đúng thứ tự Pikachu,
+  // mỗi màn bớt 30 giây, điểm cộng dồn, qua màn +1 gợi ý +1 đảo. Hết giờ là hết ván.
+  const CGRAV = ["none", "up", "down", "left", "right", "center", "out"];
+  // Bàn giãn theo số tone: ≤40 tone 9×16, ≤60 tone 10×16, nhiều hơn 10×18 (đủ chỗ cho 80 tone). Thời gian tỉ lệ theo số cặp.
+  const classicSize = t => t <= 40 ? [9, 16] : t <= 60 ? [10, 16] : [10, 18];
+  const classic = (n = 1, run = { score: 0, hints: 3, shufs: 3 }) => {
+    const tones = Math.min(80, CFG.tones), [R, C] = classicSize(tones), k = R * C / 2 / 72;
+    return { free: true, classic: true, i: -1, n, R, C, g: CGRAV[(n - 1) % CGRAV.length], tones, lmin: CFG.lmin, lmax: CFG.lmax,
+      time: Math.round(Math.max(150, 480 - (n - 1) * 30) * k / 5) * 5, carry: run.score, hints: run.hints, shufs: run.shufs };
+  };
+  const freeStage = () => classic(1);
 
   /* ===================== VÔ TẬN (sinh tồn) ===================== */
   // Một đồng hồ chung cho cả lượt: mỗi cặp ăn được cộng giây, ăn hết bàn được thưởng thêm rồi sang bàn mới ngay.
@@ -450,7 +472,8 @@
   function renderHome() {
     const n = stage(nextIdx()), total = PROG.st.reduce((a, b) => a + (b || 0), 0), e = endless(1), eb = PROG.eb || { n: 0, sc: 0 };
     $("homeRamp").innerHTML = rampHTML(e.tones, e.lmin, e.lmax, e.col);
-    $("homeNext").innerHTML = eb.n ? `<small>🏅 Kỷ lục vô tận: ${eb.n} bàn · ${eb.sc} điểm</small>` : "";
+    const cb = PROG.cb || { n: 0 }, recs = [cb.n ? `Cổ điển: ${cb.n} màn` : "", eb.n ? `Khó: ${eb.n} bàn` : ""].filter(Boolean);
+    $("homeNext").innerHTML = recs.length ? `<small>🏅 ${recs.join(" · ")}</small>` : "";
     $("memoBtn").textContent = `🃏 Lật thẻ · Màn ${PROG.mun || 1}`;
   }
   function showHome() {
@@ -463,12 +486,14 @@
   function modePick() {
     const n = stage(nextIdx()), total = PROG.st.reduce((a, b) => a + (b || 0), 0), eb = PROG.eb || { n: 0, sc: 0 };
     dialog("Chọn chế độ", `<div class="modes">
-        <button class="mode" type="button" data-m="easy"><b>Dễ</b></button>
+        <button class="mode" type="button" data-m="easy"><span class="mi">🐔</span><b>Dễ</b></button>
+        <button class="mode free" type="button" data-m="free"><span class="mi">🎨</span><b>Cổ điển</b></button>
         <button class="mode hard" type="button" data-m="endless"><span class="mi">♾️</span><b>Khó</b></button>
       </div>`,
       [["Đóng", () => $("ov").classList.add("gone")]]);
     $("ovBody").querySelector('[data-m="easy"]').onclick = () => startStage(stage(nextIdx()));
     $("ovBody").querySelector('[data-m="endless"]').onclick = () => startStage(endless(1));
+    $("ovBody").querySelector('[data-m="free"]').onclick = () => startStage(classic(1));
   }
   $("playBig").addEventListener("click", modePick);
   $("mapOpen").addEventListener("click", showMap);
@@ -492,7 +517,7 @@
     $("ov").classList.remove("gone");
   }
   function openStage(s) {
-    const name = s.free ? "🎲 Chơi tự do" : `Ải ${s.i + 1}${s.boss ? " 👑" : ""}`;
+    const name = s.free ? "🎨 Cổ điển" : `Ải ${s.i + 1}${s.boss ? " 👑" : ""}`;
     const step = (s.lmax - s.lmin) / Math.max(1, s.tones - 1);
     dialog(name, `
       <div class="ramp">${rampHTML(s.tones, s.lmin, s.lmax)}</div>
@@ -522,7 +547,8 @@
 
   function startStage(s) {
     S = s; COL = s.col || CFG; applyThemeVars();
-    $("againBtn").textContent = s.endless ? "↻ Chơi lại từ bàn 1" : "↻ Chơi lại";
+    $("againBtn").textContent = s.endless ? "↻ Chơi lại từ bàn 1" : s.classic ? "↻ Chơi lại từ màn 1" : "↻ Chơi lại";
+    $("colorBtn").style.display = s.free ? "" : "none";
     /* Màn hình dọc (điện thoại): xoay bàn thành cột dài để ô to hơn */
     const port = innerHeight > innerWidth * 1.05;
     R = port ? s.C : s.R; C = port ? s.R : s.C;
@@ -536,7 +562,7 @@
     if (!findAnyPair()) shuffle(true);
     tutStep = (s.free || s.endless ? !PROG.tut : s.i === 0 && (!PROG.tut || tutForce)) ? 1 : 0; tutForce = false;
     if (tutStep) tutPair = findAnyPair();
-    $("playTitle").textContent = s.endless ? "" : s.free ? "🎲 Chơi tự do" : `Ải ${s.i + 1}${s.boss ? " 👑" : ""} · ${CHAPTERS[s.ch].name}`;
+    $("playTitle").textContent = s.endless ? "" : s.classic ? `🎨 Cổ điển · Màn ${s.n}` : `Ải ${s.i + 1}${s.boss ? " 👑" : ""} · ${CHAPTERS[s.ch].name}`;
     setTitle();
     tipMsg(tutStep ? "👆 Bấm vào ô đang nhấp nháy" : `${s.endless ? `${s.clearGot ? `✅ +${s.clearGot}s · ` : ""}${s.col.demon ? "😈 DEMON MODE · điểm x2 · " : ""}mỗi cặp +${s.bonus.toFixed(1).replace(".0", "")}s · ` : ""}${s.tones} tone · ${GTEXT[s.g]}`);
     $("ramp").innerHTML = rampHTML(s.tones, s.lmin, s.lmax);
@@ -722,7 +748,45 @@
     hints--; hud();
     p.forEach(([r, c]) => { const t = tileAt(r, c); t.classList.remove("hint"); void t.offsetWidth; t.classList.add("hint"); });
   });
-  $("againBtn").addEventListener("click", () => startStage(S.endless ? endless(1) : S));
+  $("againBtn").addEventListener("click", () => startStage(S.endless ? endless(1) : S.classic ? classic(1) : S));
+
+  /* Cổ điển: đổi màu ngay trong trận (giữ nguyên bàn, chỉ đổi màu) */
+  function inMatchColor() {
+    if (!S || !S.free || busy) return;
+    const was = playing; playing = false;
+    let tones = S.tones; // số tone đang chọn trong hộp (đổi số tone = chơi lại từ màn 1)
+    const apply = (hue, sat, preset) => {
+      Object.assign(CFG, { hue, sat, preset }); save("pk1tone", CFG); COL = CFG; applyThemeVars();
+      render(); $("ramp").innerHTML = rampHTML(S.tones, S.lmin, S.lmax);
+      $("ovBody").querySelectorAll(".cp-sw").forEach(b => b.classList.toggle("on", +b.dataset.i === preset));
+      refresh();
+    };
+    const hex = (() => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = `hsl(${CFG.hue} ${CFG.sat}% 55%)`; return c.fillStyle; })();
+    dialog("🎨 Tuỳ chỉnh", `<div class="cpick">${THEMES.map(([name, h, sat], i) =>
+        `<button type="button" class="cp-sw${CFG.preset === i ? " on" : ""}" data-i="${i}" title="${name}" style="background:hsl(${h} ${sat}% 58%)"></button>`).join("")}
+        <label class="cp-sw cp-custom" title="Tự chọn màu">🎨<input type="color" id="cpInput" value="${hex}"></label></div>
+      <div class="slide cp-tone"><span>Số tone</span><input type="range" id="cpTone" min="2" max="80" value="${tones}"><b id="cpToneVal">${tones}</b></div>
+      <div class="ramp" id="cpRamp"></div>
+      <p class="cp-note" id="cpNote"></p>`,
+      [["✓ Xong", () => {
+        if (tones !== S.tones) { CFG.tones = tones; save("pk1tone", CFG); startStage(classic(1)); return; }
+        $("ov").classList.add("gone"); playing = was && !paused && time > 0 && left > 0;
+      }, true]]);
+    const doneBtn = $("ovActs").querySelector(".main");
+    function refresh() {
+      $("cpRamp").innerHTML = rampHTML(tones, S.lmin, S.lmax);
+      $("cpToneVal").textContent = tones;
+      const changed = tones !== S.tones;
+      doneBtn.textContent = changed ? "↻ Áp dụng & chơi lại" : "✓ Xong";
+      const [nr, nc] = classicSize(tones);
+      $("cpNote").textContent = changed ? `${tones} tone · bàn ${nr}×${nc} · sẽ chơi lại từ màn 1` : "Đổi màu không mất ván đang chơi";
+    }
+    $("ovBody").querySelectorAll(".cp-sw[data-i]").forEach(b => b.onclick = () => { const [, h, sat] = THEMES[+b.dataset.i]; apply(h, sat, +b.dataset.i); });
+    $("cpInput").oninput = e => { const [h, sat] = hexToHs(e.target.value); apply(h, sat, -1); };
+    $("cpTone").oninput = e => { tones = +e.target.value; refresh(); };
+    refresh();
+  }
+  $("colorBtn").addEventListener("click", inMatchColor);
 
   /* Tạm dừng: dừng giờ + che mờ bàn (chống nhìn trộm rồi mới chơi tiếp) */
   let paused = false;
@@ -759,9 +823,13 @@
       startStage(nx);
       return;
     }
-    if (S.free) {
-      dialog("Xong! 🎉", `<div class="bigstars">${starsHTML(stars)}</div><p>${S.tones} tone · còn dư <b>${fmt(time)}</b> · <b>${score}</b> điểm</p>`,
-        [["↻ Chơi lại", () => startStage(freeStage()), true], ["🏠 Trang chủ", showHome]]);
+    if (S.classic) {
+      const n = S.n, rec = saveClassicBest(n, score);
+      const nx = classic(n + 1, { score, hints: Math.min(9, hints + 1), shufs: Math.min(9, shufs + 1) });
+      dialog(`Qua màn ${n}! 🎉`, `<div class="bigstars">${starsHTML(stars)}</div>
+        <p>Còn dư <b>${fmt(time)}</b> · tổng <b>${score}</b> điểm${rec ? " · 🏅 kỷ lục" : ""}</p>
+        <p style="opacity:.75">Màn ${n + 1}: ${GTEXT[nx.g]} · ${fmt(nx.time)} · 💡+1 🔀+1</p>`,
+        [[`Màn ${n + 1} ›`, () => startStage(nx), true], ["🏠 Trang chủ", showHome]]);
       return;
     }
     const i = S.i, rec = score > (PROG.best[i] || 0);
@@ -779,8 +847,20 @@
     if (n > eb.n || (n === eb.n && sc > eb.sc)) { PROG.eb = { n, sc }; save("pk1tone-ai", PROG); return true; }
     return false;
   }
+  function saveClassicBest(n, sc) {
+    const cb = PROG.cb || { n: 0, sc: 0 };
+    if (n > cb.n || (n === cb.n && sc > cb.sc)) { PROG.cb = { n, sc }; save("pk1tone-ai", PROG); return true; }
+    return false;
+  }
   function lose() {
     beep(220, .15, "sawtooth"); setTimeout(() => beep(160, .2, "sawtooth"), 160);
+    if (S.classic) {
+      const cb = PROG.cb || { n: 0, sc: 0 };
+      dialog("Hết giờ ⏰", `<p>Dừng ở <b>màn ${S.n}</b> (còn ${left} ô) · <b>${score}</b> điểm</p>
+        <p>🏅 Kỷ lục: qua <b>${cb.n}</b> màn · ${cb.sc} điểm</p>`,
+        [["↻ Chơi lại từ màn 1", () => startStage(classic(1)), true], ["🏠 Trang chủ", showHome]]);
+      return;
+    }
     if (S.endless && S.lives > 1) {
       S.lives--; setTitle();
       dialog("Hết giờ ⏰ · mất 1 mạng 💔", `<p>Còn lại <b>${heartsTxt(S.lives)}</b></p><p>Được thêm <b>+60s</b>, chơi tiếp bàn ${S.n} (còn ${left} ô)</p>`,
@@ -834,10 +914,17 @@
     if (S && !$("play").classList.contains("gone")) { render(); $("ramp").innerHTML = rampHTML(S.tones, S.lmin, S.lmax); }
     renderMap(); renderHome();
   }
-  $("setBtn").addEventListener("click", () => { draft = { ...CFG }; wasPlaying = playing; playing = false; syncSet(); $("setOv").classList.remove("gone"); });
+  function openSet(forPlay = false) {
+    draft = { ...CFG }; wasPlaying = playing; playing = false; syncSet(); $("setOv").classList.remove("gone");
+    // mở từ "Cổ điển": nút bắt đầu chơi là nút chính
+    $("setFree").classList.toggle("main", forPlay); $("setSave").classList.toggle("main", !forPlay);
+    $("setFree").innerHTML = forPlay ? "▶ Bắt đầu Cổ điển" : "🎨 Lưu &amp; chơi Cổ điển";
+    $("setTitle").textContent = forPlay ? "🎨 Cổ điển · chọn màu & số tone" : "⚙️ Cài đặt";
+  }
+  $("setBtn").addEventListener("click", () => openSet(false));
   $("setClose").addEventListener("click", closeSet);
   $("setSave").addEventListener("click", () => { saveSet(); closeSet(); });
-  $("setFree").addEventListener("click", () => { saveSet(); $("setOv").classList.add("gone"); startStage(freeStage()); });
+  $("setFree").addEventListener("click", () => { saveSet(); $("setOv").classList.add("gone"); startStage(classic(1)); });
 
   /* ===================== ÂM THANH ===================== */
   let ac;
