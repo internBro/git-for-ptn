@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>photobooth local</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;700&family=Patrick+Hand&family=Space+Mono:wght@400;700&display=swap">
+<style>
+  /* indie: cream paper, ink outlines, hard offset shadows, washi tape, handwriting */
+  :root { --paper:#f4ecdf; --card:#fffaf1; --ink:#2b2522; --muted:#7a6d62; --line:#d9ccb8;
+          --rust:#d9653b; --mustard:#e9b949; --sage:#8fae8b; --blue:#7d9cc0; --rose:#e8a0a0;
+          --hand:"Patrick Hand", "Segoe Print", cursive; --mono:"Space Mono", ui-monospace, Consolas, monospace; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; min-height:100vh; font:18px/1.45 var(--hand); color:var(--ink); overflow-x:hidden;
+    background:var(--paper) radial-gradient(rgba(60,40,20,.13) 1px, transparent 1.3px) 0 0/16px 16px; }
+  .wrap { position:relative; z-index:1; max-width:1120px; margin:0 auto; padding:30px 18px 44px; }
+  header { text-align:center; margin-bottom:26px; }
+  h1 { display:inline-block; margin:0; padding:0 10px; font:400 clamp(40px, 7vw, 64px)/1.05 var(--hand); letter-spacing:.5px;
+    background:linear-gradient(transparent 62%, var(--mustard) 62%, var(--mustard) 90%, transparent 90%); transform:rotate(-1.5deg); }
+  .sub { margin:10px 0 0; font:13px var(--mono); color:var(--muted); letter-spacing:.04em; }
+  .layout { display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:26px; align-items:start; }
+  @media (max-width:820px) { .layout { grid-template-columns:1fr; } }
+  .card { position:relative; background:var(--card); border:2.5px solid var(--ink); border-radius:6px; padding:18px;
+    box-shadow:6px 6px 0 var(--ink); }
+  .card::before { content:""; position:absolute; top:-13px; left:50%; width:110px; height:24px; margin-left:-55px;
+    background:rgba(233,185,73,.75); transform:rotate(-3deg); }
+  .card.alt::before { background:rgba(143,174,139,.75); transform:rotate(2.5deg); }
+
+  /* camera */
+  .cam { position:relative; aspect-ratio:4/3; border:2.5px solid var(--ink); border-radius:4px; overflow:hidden; background:#2b2522; }
+  .cam video { width:100%; height:100%; object-fit:cover; display:block; }
+  .cam video.mirror { transform:scaleX(-1); }
+  .count { position:absolute; inset:0; display:grid; place-items:center; font:700 150px var(--mono);
+    color:var(--paper); -webkit-text-stroke:3px var(--ink); text-shadow:6px 6px 0 var(--ink); pointer-events:none; }
+  .count.pop { animation:pop .9s ease-out; }
+  @keyframes pop { from { transform:scale(1.6) rotate(-8deg); opacity:0; } 30% { opacity:1; } to { transform:scale(1); opacity:.95; } }
+  .flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+  .flash.on { animation:flash .45s ease-out; }
+  @keyframes flash { from { opacity:1; } to { opacity:0; } }
+  .badge { position:absolute; top:12px; left:12px; padding:2px 12px; border:2px solid var(--ink); background:var(--mustard);
+    font:700 12px var(--mono); text-transform:uppercase; letter-spacing:.06em; transform:rotate(-2deg); box-shadow:2px 2px 0 var(--ink); }
+  .msg { position:absolute; inset:0; display:grid; place-items:center; padding:24px; text-align:center; color:var(--paper); }
+
+  .thumbs { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-top:14px; }
+  .thumb { position:relative; aspect-ratio:4/3; border:2px dashed var(--ink); border-radius:3px; background:var(--paper);
+    display:grid; place-items:center; color:var(--muted); font:700 18px var(--mono); overflow:hidden; cursor:pointer; padding:0; }
+  .thumb:nth-child(odd) { transform:rotate(-1.5deg); } .thumb:nth-child(even) { transform:rotate(1.2deg); }
+  .thumb canvas { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb.has { border-style:solid; box-shadow:3px 3px 0 var(--ink); }
+  .thumb .re { position:absolute; inset:0; display:grid; place-items:center; background:rgba(43,37,34,.6); color:var(--paper);
+    font:16px var(--hand); opacity:0; transition:.15s; }
+  .thumb.has:hover .re { opacity:1; }
+
+  .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:14px; }
+  button.big, .btn { border:2.5px solid var(--ink); border-radius:4px; padding:10px 22px; font:20px var(--hand); cursor:pointer;
+    background:var(--rust); color:var(--card); box-shadow:4px 4px 0 var(--ink); transition:transform .08s, box-shadow .08s; }
+  button.big:hover, .btn:hover { transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink); }
+  button.big:active, .btn:active { transform:translate(3px,3px); box-shadow:1px 1px 0 var(--ink); }
+  button.big:disabled { opacity:.45; cursor:default; transform:none; box-shadow:4px 4px 0 var(--ink); }
+  .ghost { background:var(--card); color:var(--ink); padding:7px 14px; font-size:17px; box-shadow:3px 3px 0 var(--ink); }
+  label.opt { display:flex; align-items:center; gap:6px; font-size:17px; }
+  input[type=checkbox] { accent-color:var(--ink); width:16px; height:16px; }
+  select, input[type=text] { font:17px var(--hand); padding:6px 10px; border:2px solid var(--ink); border-radius:4px;
+    background:var(--card); color:var(--ink); }
+  input[type=text]:focus, select:focus { outline:none; box-shadow:3px 3px 0 var(--mustard); }
+
+  /* customise */
+  h3 { margin:18px 0 8px; font:700 12px var(--mono); text-transform:uppercase; letter-spacing:.12em; }
+  h3:first-child { margin-top:0; }
+  h3::before { content:"✦ "; color:var(--rust); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:2px solid var(--ink); background:var(--card); border-radius:99px; padding:3px 13px; cursor:pointer;
+    font:17px var(--hand); color:var(--ink); display:flex; align-items:center; gap:6px; transition:transform .08s; }
+  .chip:hover { transform:rotate(-2deg); }
+  .chip.on { background:var(--mustard); box-shadow:2px 2px 0 var(--ink); }
+  .sw { width:14px; height:14px; border-radius:50%; border:1.5px solid var(--ink); }
+  .preview { margin-top:18px; display:flex; justify-content:center; padding:18px; border:2px dashed var(--line); border-radius:4px;
+    background:repeating-linear-gradient(-45deg, transparent 0 10px, rgba(217,204,184,.35) 10px 12px); }
+  .preview canvas { max-width:100%; max-height:70vh; border:2px solid var(--ink); box-shadow:6px 6px 0 var(--ink);
+    transform:rotate(.8deg); touch-action:none; user-select:none; }
+  .hint { font-size:15px; color:var(--muted); }
+  .stickers { display:grid; grid-template-columns:repeat(auto-fill, minmax(42px, 1fr)); gap:6px; max-height:108px; overflow-y:auto;
+    padding:6px; border:2px solid var(--ink); border-radius:4px; background:var(--paper); }
+  .stickers button { aspect-ratio:1; border:1.5px solid var(--line); border-radius:4px; background:var(--card); font-size:23px;
+    cursor:pointer; padding:0; transition:transform .1s; }
+  .stickers button:hover { transform:scale(1.15) rotate(-6deg); border-color:var(--ink); }
+  .stctl { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:10px; padding:6px 12px; border:2px dashed var(--ink);
+    border-radius:4px; background:var(--paper); }
+  .stctl input[type=range] { accent-color:var(--rust); width:110px; }
+  .stctl .btn { padding:4px 12px; }
+
+  .gifbox { margin-top:10px; padding:14px; border:2px dashed var(--line); border-radius:4px; text-align:center;
+    background:repeating-linear-gradient(-45deg, transparent 0 10px, rgba(217,204,184,.35) 10px 12px); }
+  .gifbox img { max-width:100%; max-height:420px; border:2px solid var(--ink); box-shadow:6px 6px 0 var(--ink); transform:rotate(-.8deg); }
+  a.btn { display:inline-block; text-decoration:none; }
+  .rec { color:var(--rust); }
+
+  /* drifting doodles */
+  .hearts { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .hearts span { position:absolute; bottom:-40px; color:var(--ink); opacity:.18; animation:float linear infinite; }
+  @keyframes float { to { transform:translateY(-115vh) rotate(160deg); } }
+  footer { text-align:center; margin-top:30px; font:12px var(--mono); color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+
+<div class="wrap">
+  <header>
+    <h1>photobooth local</h1>
+    <p class="sub">4 hoặc 6 tấm · quay gif · ảnh chỉ nằm trên máy này ✌</p>
+  </header>
+
+  <div class="layout">
+    <!-- camera side -->
+    <div class="card">
+      <div class="cam">
+        <video id="video" autoplay playsinline muted class="mirror"></video>
+        <div class="badge" id="badge">Sẵn sàng</div>
+        <div class="count" id="count"></div>
+        <div class="flash" id="flash"></div>
+        <div class="msg" id="msg">Đang mở camera… nhớ bấm “Cho phép” nha 📷</div>
+      </div>
+
+      <div class="thumbs" id="thumbs"></div>
+
+      <div class="row">
+        <button class="big" id="start">📸 Bắt đầu chụp</button>
+        <label class="opt">Đếm ngược
+          <select id="secs"><option value="3">3 giây</option><option value="5" selected>5 giây</option><option value="10">10 giây</option></select>
+        </label>
+        <button class="btn ghost" id="flip" title="Đổi camera trước / sau">🔄 Đổi camera</button>
+        <label class="opt"><input type="checkbox" id="mirror" checked> Lật như gương</label>
+      </div>
+      <p class="hint">Chụp xong, bấm vào một tấm nhỏ để chụp lại riêng tấm đó.</p>
+
+      <h3>GIF</h3>
+      <div class="row" style="margin-top:0">
+        <button class="btn" id="gifRec">🎞 Quay GIF 2 giây</button>
+        <label class="opt"><input type="checkbox" id="boomerang" checked> Boomerang</label>
+        <button class="btn ghost" id="gifShots">🖼 GIF từ các tấm đã chụp</button>
+      </div>
+      <p class="hint" id="gifStatus">GIF dùng khung, filter và chữ đang chọn bên phải.</p>
+      <div class="gifbox" id="gifBox" hidden>
+        <img id="gifImg" alt="GIF vừa tạo">
+        <div class="row" style="justify-content:center">
+          <a class="btn" id="gifSave" download="photobooth.gif">💾 Tải GIF</a>
+          <button class="btn ghost" id="gifShare" hidden>📤 Gửi GIF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- customise side -->
+    <div class="card alt">
+      <h3>Kiểu</h3>
+      <div class="chips" id="layouts"></div>
+      <h3>Khung</h3>
+      <div class="chips" id="themes"></div>
+      <h3>Filter</h3>
+      <div class="chips" id="filters"></div>
+      <h3>Chữ</h3>
+      <div class="row" style="margin-top:0">
+        <input type="text" id="caption" value="Photobooth Local" maxlength="40" style="flex:1;min-width:160px">
+        <label class="opt"><input type="checkbox" id="showDate" checked> Ngày</label>
+      </div>
+
+      <h3>Sticker <span class="hint" style="text-transform:none;letter-spacing:0">— bấm để thêm, kéo trên ảnh để di chuyển</span></h3>
+      <div class="stickers" id="stickers"></div>
+      <div class="stctl" id="stickerCtl" hidden>
+        <label class="opt">Cỡ <input type="range" id="stSize" min="3" max="60"></label>
+        <label class="opt">Xoay <input type="range" id="stRot" min="-180" max="180"></label>
+        <button class="btn ghost" id="stDel">🗑 Xoá</button>
+      </div>
+
+      <div class="preview"><canvas id="out"></canvas></div>
+      <p class="hint" style="text-align:center;margin:6px 0 0">Lăn chuột trên sticker để phóng to/thu nhỏ (giữ Shift để xoay) · điện thoại: chụm 2 ngón · nhấp đúp để xoá</p>
+      <div class="row" style="justify-content:center">
+        <button class="big" id="download" disabled>💾 Tải ảnh về</button>
+        <button class="btn ghost" id="share" hidden>📤 Gửi</button>
+      </div>
+    </div>
+  </div>
+  <footer>Ảnh chỉ nằm trên máy này, không gửi đi đâu cả 🔒</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const video = $("video"), out = $("out");
+const shots = new Array(6).fill(null);   // canvases, 4:3, already mirrored if chosen; the layout uses the first n
+const count = () => LAYOUTS[state.layout].n;
+const active = () => shots.slice(0, count());
+let facing = "user", stream = null, busy = false;
+
+/* ---------- options ---------- */
+const LAYOUTS = {
+  strip: { label: "Dải dọc 4 tấm", w: 600, cols: 1, n: 4 },
+  grid:  { label: "Lưới 2×2", w: 1000, cols: 2, n: 4 },
+  grid6: { label: "6 tấm 2×3", w: 1000, cols: 2, n: 6 },
+};
+const THEMES = {
+  zine:     { label: "Zine", bg: "#f4ecdf", text: "#2b2522", sub: "#7a6d62", deco: "doodle", decoColor: "#2b2522", ink: "#2b2522", border: "#fffaf1", font: '"Patrick Hand", cursive' },
+  kraft:    { label: "Giấy kraft", bg: "#c9a97e", text: "#2b2522", sub: "#4f3f30", deco: "grain", decoColor: "", border: "#f4ecdf", tape: true, font: '"Patrick Hand", cursive' },
+  riso:     { label: "Riso", bg: "#f7f1e3", text: "#e8505b", sub: "#3b6fb6", deco: "riso", decoColor: "", ink: "#3b6fb6", border: "#f7f1e3", font: '"Patrick Hand", cursive' },
+  mustard:  { label: "Mù tạt", bg: "#e9b949", text: "#2b2522", sub: "#5a4320", deco: "doodle", decoColor: "#2b2522", ink: "#2b2522", border: "#fffaf1", font: '"Patrick Hand", cursive' },
+  sketch:   { label: "Sổ phác thảo", bg: "#fbfaf5", text: "#2b2522", sub: "#d9653b", deco: "grid", decoColor: "#e7e2d6", ink: "#2b2522", border: "#fbfaf5", tape: true, font: '"Patrick Hand", cursive' },
+  pink:     { label: "Hồng tim", bg: "#ffd6e0", text: "#c9184a", sub: "#e05780", deco: "hearts", decoColor: "#ff8fab", border: "#fff" },
+  cream:    { label: "Kem",      bg: "#fff8f0", text: "#6d4c41", sub: "#a1887f", deco: "dots",   decoColor: "#f3d9c9", border: "#fff" },
+  lavender: { label: "Tím mộng", bg: "#e7dcff", text: "#6a4c93", sub: "#8e7cc3", deco: "stars",  decoColor: "#fff",    border: "#fff" },
+  red:      { label: "Đỏ Valentine", bg: "#c9184a", text: "#fff", sub: "#ffccd5", deco: "hearts", decoColor: "#ff4d6d", border: "#fff" },
+  film:     { label: "Film đen", bg: "#161214", text: "#f5f0e8", sub: "#bdb5aa", deco: "film",   decoColor: "#3a3235", border: null },
+  white:    { label: "Trắng tinh", bg: "#ffffff", text: "#333", sub: "#999", deco: "none", decoColor: "", border: null },
+  sakura:   { label: "Hoa anh đào", bg: "#ffeef2", text: "#d6336c", sub: "#f06595", deco: "emoji", emoji: ["🌸", "🌸", "💮"], border: "#fff" },
+  berry:    { label: "Dâu tây", bg: "#ffe3e3", text: "#c92a2a", sub: "#e03131", deco: "emoji", emoji: ["🍓", "🍓", "🌿"], border: "#fff" },
+  bear:     { label: "Gấu bông", bg: "#f1e0cc", text: "#8b5e3c", sub: "#b08968", deco: "emoji", emoji: ["🧸", "🍯", "🤎"], border: "#fff" },
+  mint:     { label: "Bạc hà", bg: "#d3f8e2", text: "#2d6a4f", sub: "#52b788", deco: "emoji", emoji: ["🍀", "🌿", "🤍"], border: "#fff" },
+  sky:      { label: "Bầu trời", bg: ["#bde0fe", "#eef6ff"], text: "#1c5d99", sub: "#4a86c5", deco: "emoji", emoji: ["☁️", "☁️", "🌈", "✨"], border: "#fff" },
+  y2k:      { label: "Y2K", bg: ["#c77dff", "#ff8fab", "#ffd6a5"], text: "#7b2cbf", sub: "#9d4edd", deco: "emoji", emoji: ["✨", "💿", "🦋", "⭐"], border: "#fff" },
+  night:    { label: "Đêm sao", bg: ["#1d2951", "#3b2a5c"], text: "#fff3b0", sub: "#c9b8ff", deco: "stars", decoColor: "#fff3b0", border: "#fff" },
+  noel:     { label: "Giáng sinh", bg: "#1b5e3f", text: "#fff", sub: "#ffd6a5", deco: "emoji", emoji: ["❄️", "🎄", "⭐", "🎁"], border: "#fff" },
+  picnic:   { label: "Caro picnic", bg: "#ffffff", text: "#c9184a", sub: "#e05780", deco: "gingham", decoColor: "rgba(230,57,70,.25)", border: "#fff" },
+  notebook: { label: "Giấy vở", bg: "#fffdf5", text: "#3a5a8c", sub: "#7a8fb5", deco: "grid", decoColor: "#cfe0f5", border: null, tape: true },
+  polaroid: { label: "Polaroid", bg: "#d9c4a8", text: "#5b4636", sub: "#7d6450", deco: "dots", decoColor: "#cdb594", border: "#fff", thick: true, tape: true },
+};
+const STICKERS = ["💕", "💖", "😘", "🥰", "😍", "🌸", "🌷", "🎀", "⭐", "✨", "👑", "🦋", "🐰", "🐻", "🐱", "🧸",
+  "🍓", "🍒", "🍰", "☁️", "🌈", "💌", "💋", "🫶", "😎", "🤪", "🐶", "🍀", "🎈", "📸"];
+const FILTERS = {
+  none:  { label: "Gốc",       css: "none" },
+  soft:  { label: "Mịn màng",  css: "brightness(1.08) contrast(.94) saturate(1.08)", tint: ["#ffd1dc", .25] },
+  pink:  { label: "Ửng hồng",  css: "brightness(1.05) saturate(1.15)", tint: ["#ff8fab", .35] },
+  bw:    { label: "Đen trắng", css: "grayscale(1) contrast(1.12) brightness(1.04)" },
+  retro: { label: "Hoài niệm", css: "sepia(.4) contrast(1.05) saturate(.9) brightness(1.03)", tint: ["#ffb347", .15] },
+  cool:  { label: "Trong veo", css: "brightness(1.07) saturate(.9) hue-rotate(-8deg)", tint: ["#a0d8ef", .2] },
+  kodak: { label: "Film Kodak", css: "contrast(1.1) saturate(1.2) sepia(.15) brightness(1.02)", tint: ["#ffb36b", .18], grain: .25 },
+  fuji:  { label: "Film Fuji",  css: "contrast(1.05) saturate(.95) hue-rotate(8deg) brightness(1.03)", tint: ["#7fd1b9", .2], grain: .25 },
+  grainy:{ label: "Hạt film",   css: "sepia(.3) contrast(1.15) saturate(.85)", tint: ["#e9b949", .12], grain: .5, vignette: .3 },
+  faded: { label: "Phai màu",   css: "contrast(.8) brightness(1.12) saturate(.7)", tint: ["#e8dccb", .35] },
+  oldpol:{ label: "Polaroid cũ", css: "sepia(.25) contrast(.9) brightness(1.08) saturate(.85)", tint: ["#f6d7a7", .28], vignette: .35 },
+  lomo:  { label: "Lomo",       css: "contrast(1.3) saturate(1.35)", vignette: .6 },
+  noir:  { label: "Noir",       css: "grayscale(1) contrast(1.5) brightness(.92)", vignette: .45, grain: .3 },
+  sunset:{ label: "Hoàng hôn",  css: "saturate(1.25) contrast(1.05) brightness(1.03)", tint: ["#ff9a3c", .32] },
+  warm:  { label: "Ấm áp",      css: "sepia(.2) saturate(1.15) brightness(1.05)", tint: ["#ffc78a", .22] },
+  dreamy:{ label: "Mộng mơ",    css: "brightness(1.12) contrast(.88) saturate(1.1)", tint: ["#c8a2ff", .28] },
+  night: { label: "Xanh đêm",   css: "brightness(.96) saturate(.8) hue-rotate(-15deg)", tint: ["#3a5ba0", .32], vignette: .3 },
+  vivid: { label: "Rực rỡ",     css: "saturate(1.6) contrast(1.12) brightness(1.02)" },
+};
+const state = { layout: "strip", theme: "zine", filter: "retro" };
+
+function chips(boxId, items, key, swatch) {
+  const box = $(boxId);
+  box.innerHTML = "";
+  for (const [k, v] of Object.entries(items)) {
+    const b = document.createElement("button");
+    b.className = "chip" + (state[key] === k ? " on" : "");
+    const bg = Array.isArray(v.bg) ? `linear-gradient(${v.bg.join(",")})` : v.bg;
+    b.innerHTML = (swatch ? `<span class="sw" style="background:${bg}"></span>` : "") + v.label;
+    b.onclick = () => { state[key] = k; chips(boxId, items, key, swatch); applyPreviewFilter(); drawThumbs(); render(); };
+    box.appendChild(b);
+  }
+}
+
+/* ---------- camera ---------- */
+async function openCamera() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  $("msg").hidden = false;
+  $("msg").textContent = "Đang mở camera… nhớ bấm “Cho phép” nha 📷";
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    video.srcObject = stream;
+    await video.play();
+    $("msg").hidden = true;
+  } catch (e) {
+    $("msg").textContent = !window.isSecureContext
+      ? "Camera chỉ mở được trên https:// hoặc khi mở file trực tiếp trên máy 🥲"
+      : e.name === "NotAllowedError" ? "Bạn chưa cho phép dùng camera — bấm biểu tượng 🔒 trên thanh địa chỉ để bật lại nha."
+      : "Không tìm thấy camera 😢 (" + e.name + ")";
+  }
+  updateMirror();
+}
+function updateMirror() { video.classList.toggle("mirror", $("mirror").checked); }
+function applyPreviewFilter() { video.style.filter = FILTERS[state.filter].css; }
+
+// The camera picture cropped to 4:3 (and mirrored if chosen), at most maxW wide.
+function grabFrame(maxW = 1280) {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const a = 4 / 3;
+  let sw = vw, sh = vh;
+  if (vw / vh > a) sw = vh * a; else sh = vw / a;
+  const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+  const scale = Math.min(1, maxW / sw);
+  const c = document.createElement("canvas");
+  c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
+  const ctx = c.getContext("2d");
+  if ($("mirror").checked) { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+function snap(i) {
+  if (!video.videoWidth) return;
+  shots[i] = grabFrame();
+  $("flash").classList.remove("on"); void $("flash").offsetWidth; $("flash").classList.add("on");
+  drawThumbs(); render();
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function countdown() {
+  const el = $("count");
+  for (let n = +$("secs").value; n > 0; n--) {
+    el.textContent = n;
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+    await sleep(1000);
+  }
+  el.textContent = "";
+}
+async function shoot(indexes) {
+  if (busy || !video.videoWidth) return;
+  busy = true; setBusy(true);
+  for (const i of indexes) {
+    $("badge").textContent = `Tấm ${i + 1} / ${count()}`;
+    await countdown();
+    snap(i);
+    await sleep(700);
+  }
+  $("badge").textContent = active().every(Boolean) ? "Xong rồi! ✌" : "Sẵn sàng";
+  busy = false; setBusy(false);
+}
+function setBusy(on) {
+  for (const id of ["start", "flip", "secs", "gifRec", "gifShots"]) $(id).disabled = on;
+}
+
+function drawThumbs() {
+  const box = $("thumbs");
+  box.innerHTML = "";
+  box.style.gridTemplateColumns = `repeat(${count()}, 1fr)`;
+  active().forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "thumb" + (s ? " has" : "");
+    if (s) {
+      const c = document.createElement("canvas");
+      c.width = 200; c.height = 150;
+      c.getContext("2d").drawImage(s, 0, 0, 200, 150);
+      b.appendChild(c);
+      b.insertAdjacentHTML("beforeend", '<span class="re">↺ Chụp lại</span>');
+      b.title = "Chụp lại tấm " + (i + 1);
+      b.onclick = () => shoot([i]);
+    } else b.textContent = i + 1;
+    box.appendChild(b);
+  });
+  $("download").disabled = !active().every(Boolean);
+}
+
+/* ---------- the photo strip ---------- */
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function heart(ctx, x, y, s) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * .3);
+  ctx.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3);
+  ctx.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .8, x, y + s);
+  ctx.bezierCurveTo(x, y + s * .8, x + s * .5, y + s * .6, x + s * .5, y + s * .3);
+  ctx.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3);
+  ctx.fill();
+}
+function star(ctx, x, y, r) {
+  ctx.beginPath();
+  for (let k = 0; k < 10; k++) {
+    const rr = k % 2 ? r * .45 : r, ang = Math.PI / 5 * k - Math.PI / 2;
+    ctx.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr);
+  }
+  ctx.fill();
+}
+function decorate(ctx, T, W, H) {
+  const r = rng(7);
+  ctx.fillStyle = T.decoColor;
+  if (T.deco === "hearts") for (let k = 0; k < W * H / 9000; k++) {
+    ctx.globalAlpha = .35 + r() * .5; heart(ctx, r() * W, r() * H, 14 + r() * 26);
+  } else if (T.deco === "dots") for (let k = 0; k < W * H / 2500; k++) {
+    ctx.globalAlpha = .7; ctx.beginPath(); ctx.arc(r() * W, r() * H, 3 + r() * 5, 0, 7); ctx.fill();
+  } else if (T.deco === "stars") for (let k = 0; k < W * H / 9000; k++) {
+    ctx.globalAlpha = .5 + r() * .5; star(ctx, r() * W, r() * H, 5 + r() * 12);
+  } else if (T.deco === "emoji") {
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let k = 0; k < W * H / 11000; k++) {
+      ctx.globalAlpha = .55 + r() * .45;
+      ctx.font = `${20 + r() * 26}px ${EMOJI_FONT}`;
+      ctx.save(); ctx.translate(r() * W, r() * H); ctx.rotate((r() - .5) * .8);
+      ctx.fillText(T.emoji[Math.floor(r() * T.emoji.length)], 0, 0); ctx.restore();
+    }
+  } else if (T.deco === "gingham") {
+    for (let v = 0; v < Math.max(W, H); v += 56) { ctx.fillRect(v, 0, 28, H); ctx.fillRect(0, v, W, 28); }
+  } else if (T.deco === "grid") {
+    ctx.strokeStyle = T.decoColor; ctx.lineWidth = 2;
+    for (let v = 28; v < Math.max(W, H); v += 28) {
+      ctx.beginPath(); ctx.moveTo(v, 0); ctx.lineTo(v, H); ctx.moveTo(0, v); ctx.lineTo(W, v); ctx.stroke();
+    }
+  } else if (T.deco === "grain" || T.deco === "riso") {
+    if (T.deco === "riso") {
+      ctx.globalCompositeOperation = "multiply";
+      [["#ff8a9a", .18, .15, .55], ["#7fb2f0", .85, .35, .5], ["#ffd166", .2, .8, .45], ["#ff8a9a", .9, .95, .4]].forEach(([c, x, y, rr]) => {
+        ctx.fillStyle = c; ctx.globalAlpha = .55; ctx.beginPath(); ctx.arc(x * W, y * H, rr * W, 0, 7); ctx.fill();
+      });
+      ctx.globalCompositeOperation = "source-over";
+    }
+    ctx.fillStyle = "#000";
+    for (let k = 0; k < W * H / 140; k++) { ctx.globalAlpha = .04 + r() * .08; ctx.fillRect(r() * W, r() * H, 1.6, 1.6); }
+  } else if (T.deco === "doodle") {
+    ctx.strokeStyle = T.decoColor; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.globalAlpha = .8;
+    for (let k = 0; k < W * H / 16000; k++) {
+      const x = r() * W, y = r() * H, sz = 10 + r() * 16, kind = Math.floor(r() * 4);
+      ctx.beginPath();
+      if (kind === 0) { for (let j = 0; j < 10; j++) { const rr = j % 2 ? sz * .45 : sz, a = Math.PI / 5 * j; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); }
+      else if (kind === 1) ctx.arc(x, y, sz * .5, 0, 7);
+      else if (kind === 2) { ctx.moveTo(x - sz, y); for (let j = 1; j <= 4; j++) ctx.quadraticCurveTo(x - sz + (j - .5) * sz / 2, y + (j % 2 ? -8 : 8), x - sz + j * sz / 2, y); }
+      else { ctx.moveTo(x - sz * .6, y); ctx.lineTo(x + sz * .6, y); ctx.moveTo(x, y - sz * .6); ctx.lineTo(x, y + sz * .6); }
+      ctx.stroke();
+    }
+    ctx.lineCap = "butt";
+  } else if (T.deco === "film") {
+    ctx.globalAlpha = 1;
+    for (let y = 14; y < H - 20; y += 36) { ctx.beginPath(); ctx.roundRect(6, y, 14, 20, 4); ctx.roundRect(W - 20, y, 14, 20, 4); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function paintBackground(ctx, T, W, H) {
+  if (Array.isArray(T.bg)) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    T.bg.forEach((c, k) => g.addColorStop(k / (T.bg.length - 1), c));
+    ctx.fillStyle = g;
+  } else ctx.fillStyle = T.bg;
+  ctx.fillRect(0, 0, W, H);
+  decorate(ctx, T, W, H);
+}
+function drawSlot(ctx, T, F, s, x, y, pw, ph, i) {
+  if (T.ink) {
+    const b = Math.max(4, pw / 60);
+    ctx.fillStyle = T.ink; ctx.fillRect(x - b + b * 1.1, y - b + b * 1.1, pw + b * 2, ph + b * 2);
+    ctx.fillStyle = T.border; ctx.fillRect(x - b, y - b, pw + b * 2, ph + b * 2);
+    ctx.lineWidth = 3; ctx.strokeStyle = T.ink; ctx.strokeRect(x - b, y - b, pw + b * 2, ph + b * 2);
+  } else if (T.border) {
+    const b = T.thick ? 12 : 6;
+    ctx.fillStyle = T.border; ctx.shadowColor = "rgba(0,0,0,.14)"; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.roundRect(x - b, y - b, pw + b * 2, ph + b * 2, T.thick ? 4 : 14); ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(x, y, pw, ph, T.ink || T.font ? 2 : 10); ctx.clip();
+  if (s) {
+    ctx.filter = F.css;
+    ctx.drawImage(s, x, y, pw, ph);
+    ctx.filter = "none";
+    if (F.tint) { ctx.globalCompositeOperation = "soft-light"; ctx.globalAlpha = F.tint[1];
+      ctx.fillStyle = F.tint[0]; ctx.fillRect(x, y, pw, ph); }
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+    if (F.vignette) {   // darker corners
+      const g = ctx.createRadialGradient(x + pw / 2, y + ph / 2, ph * .35, x + pw / 2, y + ph / 2, Math.hypot(pw, ph) / 2);
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${F.vignette})`);
+      ctx.fillStyle = g; ctx.fillRect(x, y, pw, ph);
+    }
+    if (F.grain) {      // film grain, the same speckles every time this slot is drawn
+      const r = rng(i * 31 + 3), dot = Math.max(1.2, pw / 350);
+      for (let k = 0; k < pw * ph / 90; k++) {
+        ctx.fillStyle = r() < .5 ? "#000" : "#fff"; ctx.globalAlpha = F.grain * r();
+        ctx.fillRect(x + r() * pw, y + r() * ph, dot, dot);
+      }
+      ctx.globalAlpha = 1;
+    }
+  } else {
+    ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(x, y, pw, ph);
+    ctx.fillStyle = T.sub; ctx.font = `700 ${ph / 4}px "Dancing Script", cursive`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(i + 1, x + pw / 2, y + ph / 2);
+  }
+  ctx.restore();
+}
+// Caption and date in the footer that starts at fy; k scales the 190px-tall footer.
+function drawCaption(ctx, T, W, fy, k) {
+  const date = $("showDate").checked;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = T.text;
+  ctx.font = T.font ? `${66 * k}px ${T.font}` : `700 ${64 * k}px "Dancing Script", cursive`;
+  ctx.fillText($("caption").value, W / 2, fy + (date ? 78 : 95) * Math.min(k, 1));
+  if (date) {
+    ctx.fillStyle = T.sub;
+    ctx.font = T.font ? `700 ${24 * Math.min(k, 1)}px "Space Mono", monospace` : `600 ${26 * Math.min(k, 1)}px "Quicksand", sans-serif`;
+    const d = new Date();
+    ctx.fillText(`${String(d.getDate()).padStart(2, "0")} · ${String(d.getMonth() + 1).padStart(2, "0")} · ${d.getFullYear()}`,
+      W / 2, fy + 140 * Math.min(k, 1));
+  }
+}
+
+function render(forExport = false) {
+  const L = LAYOUTS[state.layout], T = THEMES[state.theme], F = FILTERS[state.filter];
+  const pad = 36, gap = 18, foot = 190;
+  const pw = (L.w - pad * 2 - gap * (L.cols - 1)) / L.cols, ph = pw * 3 / 4;
+  const rows = count() / L.cols;
+  const W = L.w, H = pad + rows * ph + (rows - 1) * gap + foot;
+  out.width = W; out.height = H;
+  const ctx = out.getContext("2d");
+
+  paintBackground(ctx, T, W, H);
+  active().forEach((s, i) =>
+    drawSlot(ctx, T, F, s, pad + (i % L.cols) * (pw + gap), pad + Math.floor(i / L.cols) * (ph + gap), pw, ph, i));
+  drawCaption(ctx, T, W, H - foot, L.cols === 1 ? 1 : 1.15);
+
+  // washi tape on top of each photo
+  if (T.tape) active().forEach((_, i) => {
+    const x = pad + (i % L.cols) * (pw + gap), y = pad + Math.floor(i / L.cols) * (ph + gap);
+    ctx.save(); ctx.translate(x + pw / 2, y - 4); ctx.rotate((i % 2 ? 1 : -1) * .06);
+    ctx.fillStyle = ["rgba(255,175,204,.75)", "rgba(189,224,254,.75)", "rgba(255,230,167,.8)", "rgba(205,180,219,.75)"][i % 4];
+    ctx.fillRect(-55, -14, 110, 28); ctx.restore();
+  });
+
+  // stickers, on top of everything
+  stickers.forEach((s, i) => {
+    const size = s.size * W;
+    ctx.save(); ctx.translate(s.x * W, s.y * H); ctx.rotate(s.rot * Math.PI / 180);
+    ctx.font = `${size}px ${EMOJI_FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(s.emoji, 0, size * .05);
+    if (!forExport && i === sel) {
+      ctx.strokeStyle = "#e05780"; ctx.lineWidth = Math.max(2, W / 300); ctx.setLineDash([10, 7]);
+      ctx.strokeRect(-size * .6, -size * .6, size * 1.2, size * 1.2);
+    }
+    ctx.restore();
+  });
+}
+
+/* ---------- stickers: drag to move, wheel / pinch / sliders to resize & turn ---------- */
+const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const stickers = [];   // {emoji, x, y (0..1 of the strip), size (fraction of width), rot (deg)}
+let sel = -1;
+const pointers = new Map();
+let gesture = null;
+
+function addSticker(emoji) {
+  stickers.push({ emoji, x: .3 + Math.random() * .4, y: .2 + Math.random() * .5, size: state.layout === "strip" ? .16 : .1, rot: 0 });
+  sel = stickers.length - 1;
+  syncStickerUI(); render();
+}
+function removeSticker() {
+  if (sel < 0) return;
+  stickers.splice(sel, 1); sel = -1; syncStickerUI(); render();
+}
+function syncStickerUI() {
+  $("stickerCtl").hidden = sel < 0;
+  if (sel >= 0) { $("stSize").value = Math.round(stickers[sel].size * 100); $("stRot").value = stickers[sel].rot; }
+}
+function pos(e) {
+  const r = out.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * out.width / r.width, y: (e.clientY - r.top) * out.height / r.height };
+}
+function hit(p) {
+  for (let i = stickers.length - 1; i >= 0; i--) {
+    const s = stickers[i], rad = s.size * out.width * .6;
+    if (Math.hypot(p.x - s.x * out.width, p.y - s.y * out.height) < rad) return i;
+  }
+  return -1;
+}
+function pinchInfo() {
+  const [a, b] = [...pointers.values()];
+  return { dist: Math.hypot(a.x - b.x, a.y - b.y), ang: Math.atan2(b.y - a.y, b.x - a.x) };
+}
+out.addEventListener("pointerdown", e => {
+  const p = pos(e);
+  pointers.set(e.pointerId, p);
+  out.setPointerCapture(e.pointerId);
+  if (pointers.size === 2 && sel >= 0) {
+    const s = stickers[sel];
+    gesture = { type: "pinch", start: pinchInfo(), size: s.size, rot: s.rot };
+    return;
+  }
+  const i = hit(p);
+  if (i >= 0) {
+    stickers.push(stickers.splice(i, 1)[0]);   // bring to front
+    sel = stickers.length - 1;
+    const s = stickers[sel];
+    gesture = { type: "drag", dx: p.x - s.x * out.width, dy: p.y - s.y * out.height };
+  } else { sel = -1; gesture = null; }
+  syncStickerUI(); render();
+});
+out.addEventListener("pointermove", e => {
+  const p = pos(e);
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, p);
+  out.style.cursor = gesture?.type === "drag" ? "grabbing" : hit(p) >= 0 ? "grab" : "default";
+  if (!gesture || sel < 0) return;
+  const s = stickers[sel];
+  if (gesture.type === "drag" && pointers.size === 1) {
+    s.x = Math.min(1, Math.max(0, (p.x - gesture.dx) / out.width));
+    s.y = Math.min(1, Math.max(0, (p.y - gesture.dy) / out.height));
+  } else if (gesture.type === "pinch" && pointers.size === 2) {
+    const now = pinchInfo();
+    s.size = Math.min(.6, Math.max(.03, gesture.size * now.dist / gesture.start.dist));
+    s.rot = Math.round(gesture.rot + (now.ang - gesture.start.ang) * 180 / Math.PI);
+  }
+  syncStickerUI(); render();
+});
+const endPointer = e => { pointers.delete(e.pointerId); if (pointers.size === 0) gesture = null; };
+out.addEventListener("pointerup", endPointer);
+out.addEventListener("pointercancel", endPointer);
+out.addEventListener("wheel", e => {
+  if (sel < 0 || hit(pos(e)) !== sel) return;
+  e.preventDefault();
+  const s = stickers[sel];
+  if (e.shiftKey) s.rot += e.deltaY < 0 ? -8 : 8;
+  else s.size = Math.min(.6, Math.max(.03, s.size * (e.deltaY < 0 ? 1.08 : 1 / 1.08)));
+  syncStickerUI(); render();
+}, { passive: false });
+out.addEventListener("dblclick", e => { if (hit(pos(e)) >= 0) { sel = hit(pos(e)); removeSticker(); } });
+document.addEventListener("keydown", e => {
+  if ((e.key === "Delete" || e.key === "Backspace") && sel >= 0 && !/INPUT|SELECT/.test(document.activeElement.tagName)) {
+    e.preventDefault(); removeSticker();
+  }
+});
+
+/* ---------- save / share ---------- */
+function fileName() {
+  const d = new Date();
+  return `photobooth-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${d.getHours()}${d.getMinutes()}.png`;
+}
+// The exported picture leaves out the dashed box around the chosen sticker.
+const toBlob = () => new Promise(r => { render(true); out.toBlob(b => { render(); r(b); }, "image/png"); });
+$("download").onclick = async () => {
+  const url = URL.createObjectURL(await toBlob());
+  const a = Object.assign(document.createElement("a"), { href: url, download: fileName() });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+};
+if (navigator.canShare && navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] })) {
+  $("share").hidden = false;
+  $("share").onclick = async () => {
+    const file = new File([await toBlob()], fileName(), { type: "image/png" });
+    try { await navigator.share({ files: [file], title: "photobooth local" }); } catch (e) {}
+  };
+}
+
+
+/* ---------- GIF: a short clip (or the photos taken) on the chosen frame ---------- */
+const GIF = { w: 520, pw: 480, ph: 360, pad: 20, foot: 100 };
+GIF.h = GIF.pad + GIF.ph + GIF.foot;
+const gifCanvas = document.createElement("canvas");
+gifCanvas.width = GIF.w; gifCanvas.height = GIF.h;
+let gifUrl = null, gifBlob = null;
+
+function gifCard(src) {
+  const T = THEMES[state.theme], F = FILTERS[state.filter];
+  const ctx = gifCanvas.getContext("2d", { willReadFrequently: true });
+  paintBackground(ctx, T, GIF.w, GIF.h);
+  drawSlot(ctx, T, F, src, GIF.pad, GIF.pad, GIF.pw, GIF.ph, 0);
+  drawCaption(ctx, T, GIF.w, GIF.h - GIF.foot - 8, .55);
+  return ctx.getImageData(0, 0, GIF.w, GIF.h);
+}
+
+async function recordGif() {
+  if (busy || !video.videoWidth) return;
+  busy = true; setBusy(true);
+  try {
+    $("badge").textContent = "GIF";
+    await countdown();
+    $("badge").innerHTML = '<span class="rec">●</span> Đang quay…';
+    const frames = [];
+    for (let k = 0; k < 20; k++) {           // 2 s at 10 fps
+      const t = performance.now();
+      frames.push(gifCard(grabFrame(GIF.pw)));
+      await sleep(Math.max(0, 100 - (performance.now() - t)));
+    }
+    const boom = $("boomerang").checked;
+    await makeGif(boom ? frames.concat(frames.slice(1, -1).reverse()) : frames, boom ? 7 : 10);
+  } finally {
+    $("badge").textContent = "Sẵn sàng";
+    busy = false; setBusy(false);
+  }
+}
+async function gifFromShots() {
+  const taken = active().filter(Boolean);
+  if (taken.length < 2) { $("gifStatus").textContent = "Chụp ít nhất 2 tấm trước đã nha."; return; }
+  busy = true; setBusy(true);
+  try { await makeGif(taken.map(gifCard), 60); } finally { busy = false; setBusy(false); }
+}
+
+async function makeGif(frames, delay) {
+  const status = $("gifStatus");
+  status.textContent = "Đang tạo GIF…";
+  await sleep(30);
+  const pal = buildPalette(frames), index = nearest(pal);
+  const gw = new GifWriter(GIF.w, GIF.h, pal);
+  for (let f = 0; f < frames.length; f++) {
+    gw.frame(toIndexes(frames[f], index), delay);
+    if (f % 3 === 2) { status.textContent = `Đang tạo GIF… ${Math.round((f + 1) / frames.length * 100)}%`; await sleep(0); }
+  }
+  gifBlob = new Blob([gw.end()], { type: "image/gif" });
+  if (gifUrl) URL.revokeObjectURL(gifUrl);
+  gifUrl = URL.createObjectURL(gifBlob);
+  $("gifImg").src = gifUrl;
+  $("gifSave").href = gifUrl;
+  $("gifSave").download = fileName().replace(".png", ".gif");
+  $("gifBox").hidden = false;
+  status.textContent = `Xong! ${frames.length} khung hình · ${(gifBlob.size / 1024 / 1024).toFixed(1)} MB`;
+}
+
+// 256 colours shared by every frame: the most common colours (4 bits a channel), averaged.
+function buildPalette(frames) {
+  const n = new Uint32Array(4096), r = new Float64Array(4096), g = new Float64Array(4096), b = new Float64Array(4096);
+  for (const f of frames) {
+    const d = f.data;
+    for (let i = 0; i < d.length; i += 12) {
+      const k = (d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4;
+      n[k]++; r[k] += d[i]; g[k] += d[i + 1]; b[k] += d[i + 2];
+    }
+  }
+  const keys = [];
+  for (let k = 0; k < 4096; k++) if (n[k]) keys.push(k);
+  keys.sort((x, y) => n[y] - n[x]);
+  const pal = keys.slice(0, 256).map(k => [r[k] / n[k] | 0, g[k] / n[k] | 0, b[k] / n[k] | 0]);
+  while (pal.length < 256) pal.push([0, 0, 0]);
+  return pal;
+}
+function nearest(pal) {
+  const cache = new Int16Array(32768).fill(-1);
+  return (r, g, b) => {
+    const key = (r >> 3) << 10 | (g >> 3) << 5 | b >> 3;
+    let v = cache[key];
+    if (v < 0) {
+      let best = Infinity;
+      for (let j = 0; j < 256; j++) {
+        const p = pal[j], dr = r - p[0], dg = g - p[1], db = b - p[2];
+        const dist = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
+        if (dist < best) { best = dist; v = j; }
+      }
+      cache[key] = v;
+    }
+    return v;
+  };
+}
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v / 16 - .5) * 14);
+function toIndexes(img, index) {
+  const d = img.data, w = img.width, out = new Uint8Array(w * img.height);
+  for (let p = 0, i = 0; p < out.length; p++, i += 4) {
+    const t = BAYER[((p / w | 0) & 3) * 4 + (p % w & 3)];
+    let r = d[i] + t, g = d[i + 1] + t, b = d[i + 2] + t;
+    r = r < 0 ? 0 : r > 255 ? 255 : r | 0; g = g < 0 ? 0 : g > 255 ? 255 : g | 0; b = b < 0 ? 0 : b > 255 ? 255 : b | 0;
+    out[p] = index(r, g, b);
+  }
+  return out;
+}
+
+// A minimal GIF89a writer: one global palette, looping forever, LZW-compressed frames.
+class GifWriter {
+  constructor(w, h, pal) {
+    this.buf = new Uint8Array(1 << 20); this.n = 0; this.w = w; this.h = h;
+    this.str("GIF89a"); this.u16(w); this.u16(h); this.bytes([0xF7, 0, 0]);
+    for (const [r, g, b] of pal) this.bytes([r, g, b]);
+    this.bytes([0x21, 0xFF, 0x0B]); this.str("NETSCAPE2.0"); this.bytes([3, 1, 0, 0, 0]);
+  }
+  grow(k) {
+    if (this.n + k <= this.buf.length) return;
+    const nb = new Uint8Array(Math.max(this.buf.length * 2, this.n + k)); nb.set(this.buf); this.buf = nb;
+  }
+  bytes(a) { this.grow(a.length); for (const v of a) this.buf[this.n++] = v; }
+  str(t) { this.bytes([...t].map(ch => ch.charCodeAt(0))); }
+  u16(v) { this.bytes([v & 255, v >> 8 & 255]); }
+  frame(idx, delay) {
+    this.bytes([0x21, 0xF9, 4, 0x04, delay & 255, delay >> 8, 0, 0]);   // keep previous frame, no transparency
+    this.bytes([0x2C]); this.u16(0); this.u16(0); this.u16(this.w); this.u16(this.h); this.bytes([0, 8]);
+    const data = lzw(idx, 8);
+    for (let i = 0; i < data.length; i += 255) {
+      const len = Math.min(255, data.length - i);
+      this.grow(len + 1); this.buf[this.n++] = len; this.buf.set(data.subarray(i, i + len), this.n); this.n += len;
+    }
+    this.bytes([0]);
+  }
+  end() { this.bytes([0x3B]); return this.buf.slice(0, this.n); }
+}
+function lzw(idx, minSize) {
+  const clear = 1 << minSize, eoi = clear + 1;
+  let size = minSize + 1, next = eoi + 1, table = new Map();
+  let out = new Uint8Array(idx.length + 1024), n = 0, cur = 0, bits = 0;
+  const emit = code => {
+    cur |= code << bits; bits += size;
+    while (bits >= 8) {
+      if (n >= out.length) { const o = new Uint8Array(out.length * 2); o.set(out); out = o; }
+      out[n++] = cur & 255; cur >>>= 8; bits -= 8;
+    }
+  };
+  emit(clear);
+  let prefix = idx[0];
+  for (let i = 1; i < idx.length; i++) {
+    const k = idx[i], key = prefix << 8 | k, found = table.get(key);
+    if (found !== undefined) { prefix = found; continue; }
+    emit(prefix);
+    if (next === 4096) { emit(clear); next = eoi + 1; size = minSize + 1; table = new Map(); }
+    else { if (next >= 1 << size) size++; table.set(key, next++); }
+    prefix = k;
+  }
+  emit(prefix); emit(eoi);
+  if (bits > 0) {  // the last, partly filled byte
+    if (n >= out.length) { const o = new Uint8Array(out.length + 1); o.set(out); out = o; }
+    out[n++] = cur & 255;
+  }
+  return out.subarray(0, n);
+}
+
+$("gifRec").onclick = recordGif;
+$("gifShots").onclick = gifFromShots;
+if (navigator.canShare && navigator.canShare({ files: [new File([""], "x.gif", { type: "image/gif" })] })) {
+  $("gifShare").hidden = false;
+  $("gifShare").onclick = async () => {
+    if (!gifBlob) return;
+    try { await navigator.share({ files: [new File([gifBlob], $("gifSave").download, { type: "image/gif" })], title: "photobooth local" }); } catch (e) {}
+  };
+}
+
+/* ---------- wire up ---------- */
+$("start").onclick = () => { shots.fill(null); drawThumbs(); render(); shoot([...Array(count()).keys()]); };
+$("flip").onclick = () => { facing = facing === "user" ? "environment" : "user"; $("mirror").checked = facing === "user"; openCamera(); };
+$("mirror").onchange = updateMirror;
+$("caption").oninput = render;
+$("showDate").onchange = render;
+
+for (const em of STICKERS) {
+  const b = document.createElement("button");
+  b.textContent = em; b.title = "Thêm sticker";
+  b.onclick = () => addSticker(em);
+  $("stickers").appendChild(b);
+}
+$("stSize").oninput = () => { if (sel >= 0) { stickers[sel].size = $("stSize").value / 100; render(); } };
+$("stRot").oninput = () => { if (sel >= 0) { stickers[sel].rot = +$("stRot").value; render(); } };
+$("stDel").onclick = removeSticker;
+
+chips("layouts", LAYOUTS, "layout");
+chips("themes", THEMES, "theme", true);
+chips("filters", FILTERS, "filter");
+applyPreviewFilter();
+drawThumbs();
+render();
+document.fonts.ready.then(render);
+Promise.all([document.fonts.load('700 40px "Dancing Script"'), document.fonts.load('600 20px "Quicksand"'), document.fonts.load('20px "Patrick Hand"'), document.fonts.load('700 20px "Space Mono"')]).then(render).catch(() => {});
+openCamera();
+
+// background hearts
+for (let k = 0; k < 18; k++) {
+  const s = document.createElement("span");
+  s.textContent = ["✦", "✿", "☆", "♡", "✌", "〰"][k % 6];
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.fontSize = 12 + Math.random() * 22 + "px";
+  s.style.animationDuration = 9 + Math.random() * 12 + "s";
+  s.style.animationDelay = -Math.random() * 20 + "s";
+  $("hearts").appendChild(s);
+}
+</script>
+</body>
+</html>
