@@ -256,6 +256,7 @@
   <button class="play-big" id="playBig" type="button"><span class="ico">▶</span>CHƠI</button>
   <div class="home-next" id="homeNext"></div>
   <div class="sub-btns">
+    <button class="btn" id="mapOpen" type="button">🗺️ Chọn ải</button>
     <button class="btn" id="setBtn" type="button">⚙️ Cài đặt</button>
     <button class="btn" id="memoBtn" type="button">🃏 Lật thẻ</button>
     <button class="btn" id="tutBtn" type="button">❓ Cách chơi</button>
@@ -465,11 +466,12 @@
         <button class="mode" type="button" data-m="easy"><b>Dễ</b></button>
         <button class="mode hard" type="button" data-m="endless"><span class="mi">♾️</span><b>Khó</b></button>
       </div>`,
-      [["🗺️ Chọn ải", showMap], ["Đóng", () => $("ov").classList.add("gone")]]);
+      [["Đóng", () => $("ov").classList.add("gone")]]);
     $("ovBody").querySelector('[data-m="easy"]').onclick = () => startStage(stage(nextIdx()));
     $("ovBody").querySelector('[data-m="endless"]').onclick = () => startStage(endless(1));
   }
   $("playBig").addEventListener("click", modePick);
+  $("mapOpen").addEventListener("click", showMap);
   $("tutBtn").addEventListener("click", () => { tutForce = true; startStage(stage(0)); });
   $("mapBack").addEventListener("click", showHome);
   function showMap() {
