@@ -176,6 +176,17 @@
   .box p { margin: 0 0 18px; line-height: 1.55; font-size: 15px; }
   .box .ramp { margin: 0 auto 16px; width: 260px; height: 18px; }
   .box .acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 18px; }
+  .mode { font: inherit; color: var(--k); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 16px 10px 14px;
+    background: #fff; border: 3px solid var(--k); border-radius: 18px; box-shadow: 5px 5px 0 var(--k); transition: transform .1s; }
+  .mode:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--k); }
+  .mode:active { transform: translate(5px, 5px); box-shadow: none; }
+  .mode .mi { font-size: 40px; line-height: 1.1; }
+  .mode b { font-size: 21px; font-weight: 800; }
+  .mode small { font-size: 12.5px; opacity: .7; line-height: 1.35; }
+  .mode em { font-style: normal; font-size: 12px; font-weight: 700; margin-top: 6px; padding: 3px 10px; border-radius: 99px; background: rgba(0,0,0,.07); }
+  .mode:not(.hard) { background: #eafbe9; }
+  .mode.hard { background: hsl(var(--hue) var(--sat) 92%); }
   .bigstars { font-size: 40px; letter-spacing: 6px; margin: 2px 0 10px; }
   .bigstars .off { filter: grayscale(1); opacity: .25; }
   .bigstars span { display: inline-block; animation: starIn .45s cubic-bezier(.3,1.8,.5,1) backwards; }
@@ -243,7 +254,6 @@
   <div class="ramp home-ramp" id="homeRamp"></div>
   <button class="play-big" id="playBig" type="button"><span class="ico">▶</span>CHƠI</button>
   <div class="home-next" id="homeNext"></div>
-  <button class="play-mid" id="mapOpen" type="button">🗺️ Vượt ải</button>
   <div class="sub-btns">
     <button class="btn" id="setBtn" type="button">⚙️ Cài đặt</button>
     <button class="btn" id="memoBtn" type="button">🃏 Lật thẻ</button>
@@ -438,8 +448,7 @@
   function renderHome() {
     const n = stage(nextIdx()), total = PROG.st.reduce((a, b) => a + (b || 0), 0), e = endless(1), eb = PROG.eb || { n: 0, sc: 0 };
     $("homeRamp").innerHTML = rampHTML(e.tones, e.lmin, e.lmax, e.col);
-    $("homeNext").innerHTML = `♾️ Vô tận${eb.n ? `<small>🏅 ${eb.n} bàn · ${eb.sc} điểm</small>` : ""}`;
-    $("mapOpen").innerHTML = `🗺️ Vượt ải<small>Ải ${n.i + 1}</small>`;
+    $("homeNext").innerHTML = eb.n ? `<small>🏅 Kỷ lục vô tận: ${eb.n} bàn · ${eb.sc} điểm</small>` : "";
     $("memoBtn").textContent = `🃏 Lật thẻ · Màn ${PROG.mun || 1}`;
   }
   function showHome() {
@@ -448,8 +457,20 @@
     renderHome(); scrollTo(0, 0);
   }
   /* Nút CHƠI vào chế độ vô tận (lần đầu sẽ có hướng dẫn ngay trên bàn) */
-  $("playBig").addEventListener("click", () => startStage(endless(1)));
-  $("mapOpen").addEventListener("click", showMap);
+  /* Nút CHƠI: chọn chế độ */
+  function modePick() {
+    const n = stage(nextIdx()), total = PROG.st.reduce((a, b) => a + (b || 0), 0), eb = PROG.eb || { n: 0, sc: 0 };
+    dialog("Chọn chế độ", `<div class="modes">
+        <button class="mode" type="button" data-m="easy"><span class="mi">🌱</span><b>Dễ</b>
+          <small>Vượt ải từ dễ đến khó</small><em>Ải ${n.i + 1}/${N} · ⭐ ${total}/90</em></button>
+        <button class="mode hard" type="button" data-m="endless"><span class="mi">♾️</span><b>Vô tận</b>
+          <small>Sinh tồn · ❤️ 3 mạng · có 😈 Demon</small><em>${eb.n ? `🏅 ${eb.n} bàn · ${eb.sc} điểm` : "Chưa có kỷ lục"}</em></button>
+      </div>`,
+      [["🗺️ Chọn ải", showMap], ["Đóng", () => $("ov").classList.add("gone")]]);
+    $("ovBody").querySelector('[data-m="easy"]').onclick = () => startStage(stage(nextIdx()));
+    $("ovBody").querySelector('[data-m="endless"]').onclick = () => startStage(endless(1));
+  }
+  $("playBig").addEventListener("click", modePick);
   $("tutBtn").addEventListener("click", () => { tutForce = true; startStage(stage(0)); });
   $("mapBack").addEventListener("click", showHome);
   function showMap() {
