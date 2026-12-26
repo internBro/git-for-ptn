@@ -106,16 +106,11 @@
     header { margin-bottom:8px; }
     h1 { font-size:26px; }
     .sub { display:none; }
-    .layout { overflow-anchor:none; display:grid; grid-template-columns:minmax(0, 1fr) 54px; align-items:stretch; gap:10px; padding:10px; background:var(--card);
+    .layout { overflow-anchor:none; display:flex; flex-direction:column; align-items:stretch; gap:10px; padding:10px; background:var(--card);
       border:2.5px solid var(--ink); border-radius:6px; box-shadow:3px 3px 0 var(--ink); }
     .layout > .card { display:contents; }
-    .layout > .card > * { grid-column:1 / -1; }
-    .layout .editcard > * { order:3; }
-    .layout .after { order:4; }
-    /* the small shots stand in a column to the right of the result */
-    .layout .editcard > .preview { order:1; grid-column:1; }
-    .layout .shootcard > .thumbs { order:2; grid-column:2; grid-template-columns:1fr !important; align-content:center; gap:7px; margin:0; }
-    .thumb { font-size:14px; }
+    .layout .editcard > * { order:1; }
+    .layout .after { order:2; }
     .picks { gap:8px; margin:0; }
     .captionrow { margin:0; }
     .editcard .pick { margin:0; }
@@ -137,13 +132,14 @@
     input[type=checkbox] { width:22px; height:22px; }
 
     .count { font-size:120px; }
+    .thumbs { gap:8px; margin:0; }
     .thumb.has .re { inset:auto 0 0 auto; padding:0 6px; font-size:0; opacity:1; }
-    .thumb.has .re::before { content:"↺"; font:700 13px/17px var(--mono); }
+    .thumb.has .re::before { content:"↺"; font:700 16px/22px var(--mono); }
     .after .row { justify-content:space-between; }
     .after .gifrow .btn { flex:1 1 140px; padding:10px 8px; font-size:17px; text-align:center; }
 
     /* result, frame and stickers fit on one screen together */
-    .preview { padding:10px; align-items:center; scroll-margin-top:8px; }
+    .preview { padding:10px; scroll-margin-top:8px; }
     .cam { scroll-margin-top:8px; }
     .preview canvas { max-height:calc(100vh - 395px); max-height:calc(100dvh - 395px); min-height:210px;
       box-shadow:3px 3px 0 var(--ink); transform:none; }
