@@ -98,38 +98,41 @@
 
   /* phones: one column (filter, camera, result, frame, stickers), main buttons fixed at the bottom */
   @media (max-width:820px) {
-    .deskonly, #gifShare, .card::before { display:none; }
+    .deskonly, #gifShare, .card::before, header { display:none; }
     .sheet .card::before { display:block; }
     body { -webkit-tap-highlight-color:transparent; }
     button, a.btn, select { touch-action:manipulation; }
     .wrap { padding:calc(8px + env(safe-area-inset-top)) 10px calc(112px + env(safe-area-inset-bottom)); }
-    header { margin-bottom:8px; }
-    h1 { font-size:26px; }
-    .sub { display:none; }
-    .layout { overflow-anchor:none; display:flex; flex-direction:column; align-items:stretch; gap:10px; padding:10px; background:var(--card);
+    .layout { overflow-anchor:none; display:grid; grid-template-columns:minmax(0, 1fr) 54px; align-items:stretch; gap:8px; padding:8px; background:var(--card);
       border:2.5px solid var(--ink); border-radius:6px; box-shadow:3px 3px 0 var(--ink); }
     .layout > .card { display:contents; }
-    .layout .editcard > * { order:1; }
-    .layout .after { order:2; }
-    .picks { gap:8px; margin:0; }
+    .layout > .card > * { grid-column:1 / -1; }
+    .layout .editcard > * { order:3; }
+    .layout .after { order:4; }
+    /* camera and result share the first screen: the small shots stand beside the result */
+    .layout .editcard > .preview { order:1; grid-column:1; }
+    .layout .shootcard > .thumbs { order:2; grid-column:2; grid-template-columns:1fr !important; align-content:center; gap:5px; margin:0; }
+    .thumb { font-size:14px; }
+    .cam { width:min(100%, calc(38vh * 4 / 3)); width:min(100%, calc(38dvh * 4 / 3)); margin:0 auto; }
+    .picks { gap:6px; margin:0; }
     .captionrow { margin:0; }
-    .editcard .pick { margin:0; }
-    select, input[type=text] { min-height:44px; }
-    .pick select { padding:6px; }
+    .editcard .pick { display:flex; align-items:center; gap:8px; margin:0; }
+    .picks .pick { font-size:0; }   /* the choices speak for themselves */
+    .pick select { height:32px; margin:0; padding:0 4px; font-size:16px; border-width:1.5px; }
+    input[type=text] { min-height:40px; }
     label.opt { min-height:44px; }
     input[type=checkbox] { width:22px; height:22px; }
 
     .count { font-size:120px; }
-    .thumbs { gap:8px; margin:0; }
     .thumb.has .re { inset:auto 0 0 auto; padding:0 6px; font-size:0; opacity:1; }
-    .thumb.has .re::before { content:"↺"; font:700 16px/22px var(--mono); }
+    .thumb.has .re::before { content:"↺"; font:700 13px/17px var(--mono); }
     .after .row { justify-content:space-between; }
     .after .gifrow .btn { flex:1 1 140px; padding:10px 8px; font-size:17px; text-align:center; }
 
     /* result, frame and stickers fit on one screen together */
-    .preview { padding:10px; scroll-margin-top:8px; }
+    .preview { padding:6px; align-items:center; scroll-margin-top:8px; }
     .cam { scroll-margin-top:8px; }
-    .preview canvas { max-height:calc(100vh - 395px); max-height:calc(100dvh - 395px); min-height:210px;
+    .preview canvas { max-height:calc(62vh - 190px); max-height:calc(62dvh - 190px); min-height:170px;
       box-shadow:3px 3px 0 var(--ink); transform:none; }
     .stickersec { display:flex; flex-direction:column; }
     .stickersec h3 { display:none; }
