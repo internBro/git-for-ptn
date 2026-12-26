@@ -97,6 +97,13 @@
   a.btn { display:inline-block; text-decoration:none; }
   .rec { color:var(--rust); }
 
+  /* save sheet (phones) */
+  .sheet { position:fixed; inset:0; z-index:10; display:flex; padding:16px; overflow-y:auto; background:rgba(43,37,34,.75); }
+  .sheet .card { margin:auto; width:100%; max-width:420px; text-align:center; }
+  .sheet img { max-width:100%; max-height:55vh; border:2px solid var(--ink); -webkit-touch-callout:default; }
+  .sheet p { margin:0 0 10px; }
+  .sheet .row { justify-content:center; }
+
   /* drifting doodles */
   .hearts { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
   .hearts span { position:absolute; bottom:-40px; color:var(--ink); opacity:.18; animation:float linear infinite; }
@@ -183,6 +190,19 @@
     </div>
   </div>
   <footer>Ảnh chỉ nằm trên máy này, không gửi đi đâu cả 🔒</footer>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="card">
+    <p><b>Nhấn giữ vào ảnh</b> rồi chọn “Lưu ảnh”, hoặc dùng nút bên dưới.</p>
+    <img id="sheetImg" alt="Ảnh để lưu">
+    <p class="hint" id="sheetTip" hidden>Đang mở trong Zalo/Messenger/Facebook… Nếu không lưu được, chụp màn hình để giữ ảnh, rồi lần sau mở trang bằng Chrome hoặc Safari nha.</p>
+    <div class="row">
+      <button class="btn" id="sheetShare" hidden>📤 Lưu / Gửi</button>
+      <a class="btn" id="sheetSave">💾 Tải file</a>
+      <button class="btn ghost" id="sheetClose">Đóng</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -619,11 +639,41 @@ function fileName() {
 }
 // The exported picture leaves out the dashed box around the chosen sticker.
 const toBlob = () => new Promise(r => { render(true); out.toBlob(b => { render(); r(b); }, "image/png"); });
-$("download").onclick = async () => {
-  const url = URL.createObjectURL(await toBlob());
-  const a = Object.assign(document.createElement("a"), { href: url, download: fileName() });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+// Phones: a scripted download is unreliable on iOS and blocked in in-app browsers (Zalo, Messenger...),
+// so show the real picture to long-press, with share / download buttons tapped directly by the user.
+const isPhone = matchMedia("(pointer: coarse)").matches;
+const inApp = /FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|TikTok|musical_ly|; wv\)/i.test(navigator.userAgent);
+let sheetUrl = null;
+const toDataUrl = blob => new Promise((ok, fail) => {
+  const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => fail(r.error); r.readAsDataURL(blob);
+});
+async function saveFile(blob, name) {
+  if (!blob) { alert("Không tạo được ảnh, bạn thử lại nha."); return; }
+  if (!isPhone) {
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement("a"), { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return;
+  }
+  const file = new File([blob], name, { type: blob.type });
+  $("sheetImg").src = await toDataUrl(blob);   // data: can be long-pressed in more browsers than blob:
+  if (sheetUrl) URL.revokeObjectURL(sheetUrl);
+  sheetUrl = URL.createObjectURL(blob);
+  $("sheetSave").href = sheetUrl; $("sheetSave").download = name;
+  $("sheetShare").hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+  $("sheetShare").onclick = async () => {
+    try { await navigator.share({ files: [file] }); }
+    catch (e) { if (e.name !== "AbortError") alert("Không mở được bảng chia sẻ. Bạn nhấn giữ vào ảnh để lưu nha."); }
+  };
+  $("sheetTip").hidden = !inApp;
+  $("sheet").hidden = false;
+}
+$("sheetClose").onclick = () => { $("sheet").hidden = true; };
+$("download").onclick = async () => saveFile(await toBlob(), fileName());
+$("gifSave").onclick = e => {
+  if (!isPhone || !gifBlob) return;   // desktop: the plain link already works
+  e.preventDefault(); saveFile(gifBlob, $("gifSave").download);
 };
 if (navigator.canShare && navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] })) {
   $("share").hidden = false;
