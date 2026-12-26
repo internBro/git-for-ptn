@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>photobooth local</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;700&family=Patrick+Hand&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Space+Mono:wght@400;700&family=Baloo+2:wght@700;800&display=swap">
 <style>
   /* indie: cream paper, ink outlines, hard offset shadows, washi tape, handwriting */
   :root { --paper:#f4ecdf; --card:#fffaf1; --ink:#2b2522; --muted:#7a6d62; --line:#d9ccb8;
@@ -290,28 +290,24 @@ const LAYOUTS = {
   grid6: { label: "6 tấm 2×3", w: 1000, cols: 2, n: 6 },
 };
 const THEMES = {
-  zine:     { label: "Zine", bg: "#f4ecdf", text: "#2b2522", sub: "#7a6d62", deco: "doodle", decoColor: "#2b2522", ink: "#2b2522", border: "#fffaf1", font: '"Patrick Hand", cursive' },
-  kraft:    { label: "Giấy kraft", bg: "#c9a97e", text: "#2b2522", sub: "#4f3f30", deco: "grain", decoColor: "", border: "#f4ecdf", tape: true, font: '"Patrick Hand", cursive' },
-  riso:     { label: "Riso", bg: "#f7f1e3", text: "#e8505b", sub: "#3b6fb6", deco: "riso", decoColor: "", ink: "#3b6fb6", border: "#f7f1e3", font: '"Patrick Hand", cursive' },
-  mustard:  { label: "Mù tạt", bg: "#e9b949", text: "#2b2522", sub: "#5a4320", deco: "doodle", decoColor: "#2b2522", ink: "#2b2522", border: "#fffaf1", font: '"Patrick Hand", cursive' },
-  sketch:   { label: "Sổ phác thảo", bg: "#fbfaf5", text: "#2b2522", sub: "#d9653b", deco: "grid", decoColor: "#e7e2d6", ink: "#2b2522", border: "#fbfaf5", tape: true, font: '"Patrick Hand", cursive' },
-  pink:     { label: "Hồng tim", bg: "#ffd6e0", text: "#c9184a", sub: "#e05780", deco: "hearts", decoColor: "#ff8fab", border: "#fff" },
-  cream:    { label: "Kem",      bg: "#fff8f0", text: "#6d4c41", sub: "#a1887f", deco: "dots",   decoColor: "#f3d9c9", border: "#fff" },
-  lavender: { label: "Tím mộng", bg: "#e7dcff", text: "#6a4c93", sub: "#8e7cc3", deco: "stars",  decoColor: "#fff",    border: "#fff" },
-  red:      { label: "Đỏ Valentine", bg: "#c9184a", text: "#fff", sub: "#ffccd5", deco: "hearts", decoColor: "#ff4d6d", border: "#fff" },
-  film:     { label: "Film đen", bg: "#161214", text: "#f5f0e8", sub: "#bdb5aa", deco: "film",   decoColor: "#3a3235", border: null },
-  white:    { label: "Trắng tinh", bg: "#ffffff", text: "#333", sub: "#999", deco: "none", decoColor: "", border: null },
-  sakura:   { label: "Hoa anh đào", bg: "#ffeef2", text: "#d6336c", sub: "#f06595", deco: "emoji", emoji: ["🌸", "🌸", "💮"], border: "#fff" },
-  berry:    { label: "Dâu tây", bg: "#ffe3e3", text: "#c92a2a", sub: "#e03131", deco: "emoji", emoji: ["🍓", "🍓", "🌿"], border: "#fff" },
-  bear:     { label: "Gấu bông", bg: "#f1e0cc", text: "#8b5e3c", sub: "#b08968", deco: "emoji", emoji: ["🧸", "🍯", "🤎"], border: "#fff" },
-  mint:     { label: "Bạc hà", bg: "#d3f8e2", text: "#2d6a4f", sub: "#52b788", deco: "emoji", emoji: ["🍀", "🌿", "🤍"], border: "#fff" },
-  sky:      { label: "Bầu trời", bg: ["#bde0fe", "#eef6ff"], text: "#1c5d99", sub: "#4a86c5", deco: "emoji", emoji: ["☁️", "☁️", "🌈", "✨"], border: "#fff" },
-  y2k:      { label: "Y2K", bg: ["#c77dff", "#ff8fab", "#ffd6a5"], text: "#7b2cbf", sub: "#9d4edd", deco: "emoji", emoji: ["✨", "💿", "🦋", "⭐"], border: "#fff" },
-  night:    { label: "Đêm sao", bg: ["#1d2951", "#3b2a5c"], text: "#fff3b0", sub: "#c9b8ff", deco: "stars", decoColor: "#fff3b0", border: "#fff" },
-  noel:     { label: "Giáng sinh", bg: "#1b5e3f", text: "#fff", sub: "#ffd6a5", deco: "emoji", emoji: ["❄️", "🎄", "⭐", "🎁"], border: "#fff" },
-  picnic:   { label: "Caro picnic", bg: "#ffffff", text: "#c9184a", sub: "#e05780", deco: "gingham", decoColor: "rgba(230,57,70,.25)", border: "#fff" },
-  notebook: { label: "Giấy vở", bg: "#fffdf5", text: "#3a5a8c", sub: "#7a8fb5", deco: "grid", decoColor: "#cfe0f5", border: null, tape: true },
-  polaroid: { label: "Polaroid", bg: "#d9c4a8", text: "#5b4636", sub: "#7d6450", deco: "dots", decoColor: "#cdb594", border: "#fff", thick: true, tape: true },
+  //  fun = background pattern, colors = its colours, pins = shapes stuck on the photo corners, edge = outline of the words
+  bow:      { label: "Nơ hồng", fun: "stripes", bg: "#ffe6f1", colors: ["#ffcbe1"], pins: ["bow", "heart"], text: "#f5327f", sub: "#f5327f", edge: "#fff", border: "#fff" },
+  chiikawa: { label: "Chiikawa", fun: "clouds", bg: "#ffdbe8", colors: ["#fff", "#c9ecff", "#fff0a8"], pins: ["chii", "hachi", "usagi"], pinSize: .22, text: "#ff6b9d", sub: "#4aa8e0", edge: "#fff", border: "#fff" },
+  sakura:   { label: "Sakura thẻ bài", fun: "petals", bg: "#ffc2dc", colors: ["#fff", "#ff94bf", "#ffe3ef"], pins: ["wand", "blossom", "wingstar"], pinSize: .2, text: "#ff3f8b", sub: "#ff3f8b", edge: "#fff", border: "#fff" },
+  bts:      { label: "BTS tím", fun: "hearts", bg: "#6a2fc4", colors: ["#8c55e0", "#b58bf5", "#7c42d3"], pins: ["pheart", "mic", "spark"], pinSize: .17, text: "#fff", sub: "#ecd9ff", edge: "#45168f", border: "#fff" },
+  bear:     { label: "Gấu hồng", fun: "hearts", bg: "#ffd9e8", colors: ["#ffb3d1", "#fff", "#ff9cc3"], pins: ["bear", "heart"], pinSize: .19, text: "#ff4f95", sub: "#ff4f95", edge: "#fff", border: "#fff" },
+  bluebow:  { label: "Nơ xanh", fun: "stripes", bg: "#e3f3ff", colors: ["#c3e4ff"], pins: ["bluebow", "cloud"], pinSize: .17, text: "#2f8fe8", sub: "#2f8fe8", edge: "#fff", border: "#fff" },
+  ocean:    { label: "Biển xanh", fun: "waves", bg: "#a9e3ff", colors: ["#8fd6ff", "#b5e9ff", "#d6f4ff", "#9fe8ee"], pins: ["whale", "star"], pinSize: .19, text: "#1f86dd", sub: "#1f86dd", edge: "#fff", border: "#fff" },
+  buddies:  { label: "Bé thú tròn", fun: "clouds", bg: "#bfe6ff", colors: ["#fff", "#ffd3e6", "#fff3b8"], pins: ["bunny", "chick", "kitty"], pinSize: .21, text: "#ff6fa5", sub: "#5aa9e6", edge: "#fff", border: "#fff" },
+  candy:    { label: "Kẹo dẻo", fun: "confetti", bg: "#ff74b8", colors: ["#ffe14d", "#5fe3ff", "#fff", "#a06bff"], pins: ["smile", "star"], text: "#fff", sub: "#fff", edge: "#d81b78", border: "#fff" },
+  wave:     { label: "Sóng cầu vồng", fun: "waves", bg: "#c9b0ff", colors: ["#ff9ed3", "#ffc978", "#fff08a", "#97efc6", "#93cfff", "#c9b0ff"], pins: ["spark", "heart"], text: "#6a35ff", sub: "#6a35ff", edge: "#fff", border: "#fff" },
+  daisy:    { label: "Hoa cúc", fun: "daisies", bg: "#7fd3ff", colors: ["#fff"], pins: ["daisy", "smile"], text: "#fff", sub: "#fff", edge: "#1b86d6", border: "#fff" },
+  check:    { label: "Bàn cờ", fun: "checker", bg: "#fff", colors: ["#ffb8dc"], pins: ["star", "daisy"], text: "#ff2f8e", sub: "#ff2f8e", edge: "#fff", border: "#fff" },
+  sunny:    { label: "Nắng hè", fun: "rays", bg: "#ffd83b", colors: ["#ffb52e"], pins: ["smile", "bolt"], text: "#ff3b6b", sub: "#ff3b6b", edge: "#fff", border: "#fff" },
+  grape:    { label: "Tím cá tính", fun: "polka", bg: "#7a4dff", colors: ["#9672ff"], pins: ["bolt", "spark"], text: "#d9ff43", sub: "#fff", edge: "#4a1fd0", border: "#fff" },
+  berry:    { label: "Dâu tây", fun: "gingham", bg: "#fff", colors: ["rgba(255,84,120,.38)"], pins: ["berry", "heart"], text: "#ff3560", sub: "#ff3560", edge: "#fff", border: "#fff" },
+  game:     { label: "Game thủ", fun: "pixels", bg: "#1b1546", colors: ["#ff4fa3", "#3ff0ff", "#ffe14d", "#7dff7a"], pins: ["pixel", "bolt"], text: "#3ff0ff", sub: "#ffe14d", edge: "#ff2f92", border: "#fff" },
+  melon:    { label: "Dưa hấu", fun: "polka", bg: "#8df0b4", colors: ["#c4fbd8"], pins: ["melon", "daisy"], text: "#ff4a6e", sub: "#ff4a6e", edge: "#fff", border: "#fff" },
 };
 const STICKERS = ["💕", "💖", "😘", "🥰", "😍", "🌸", "🌷", "🎀", "⭐", "✨", "👑", "🦋", "🐰", "🐻", "🐱", "🧸",
   "🍓", "🍒", "🍰", "☁️", "🌈", "💌", "💋", "🫶", "😎", "🤪", "🐶", "🍀", "🎈", "📸"];
@@ -335,7 +331,7 @@ const FILTERS = {
   night: { label: "Xanh đêm",   css: "brightness(.96) saturate(.8) hue-rotate(-15deg)", tint: ["#3a5ba0", .32], vignette: .3 },
   vivid: { label: "Rực rỡ",     css: "saturate(1.6) contrast(1.12) brightness(1.02)" },
 };
-const state = { layout: "strip", theme: "zine", filter: "retro" };
+const state = { layout: "strip", theme: "bow", filter: "soft" };
 
 function picker(id, items, key) {
   for (const [k, v] of Object.entries(items)) $(id).add(new Option(v.label, k, false, k === state[key]));
@@ -578,15 +574,6 @@ function drawThumbs() {
 
 /* ---------- the photo strip ---------- */
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
-function heart(ctx, x, y, s) {
-  ctx.beginPath();
-  ctx.moveTo(x, y + s * .3);
-  ctx.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3);
-  ctx.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .8, x, y + s);
-  ctx.bezierCurveTo(x, y + s * .8, x + s * .5, y + s * .6, x + s * .5, y + s * .3);
-  ctx.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3);
-  ctx.fill();
-}
 function star(ctx, x, y, r) {
   ctx.beginPath();
   for (let k = 0; k < 10; k++) {
@@ -595,82 +582,211 @@ function star(ctx, x, y, r) {
   }
   ctx.fill();
 }
-function decorate(ctx, T, W, H) {
-  const r = rng(7);
-  ctx.fillStyle = T.decoColor;
-  if (T.deco === "hearts") for (let k = 0; k < W * H / 9000; k++) {
-    ctx.globalAlpha = .35 + r() * .5; heart(ctx, r() * W, r() * H, 14 + r() * 26);
-  } else if (T.deco === "dots") for (let k = 0; k < W * H / 2500; k++) {
-    ctx.globalAlpha = .7; ctx.beginPath(); ctx.arc(r() * W, r() * H, 3 + r() * 5, 0, 7); ctx.fill();
-  } else if (T.deco === "stars") for (let k = 0; k < W * H / 9000; k++) {
-    ctx.globalAlpha = .5 + r() * .5; star(ctx, r() * W, r() * H, 5 + r() * 12);
-  } else if (T.deco === "emoji") {
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    for (let k = 0; k < W * H / 11000; k++) {
-      ctx.globalAlpha = .55 + r() * .45;
-      ctx.font = `${20 + r() * 26}px ${EMOJI_FONT}`;
-      ctx.save(); ctx.translate(r() * W, r() * H); ctx.rotate((r() - .5) * .8);
-      ctx.fillText(T.emoji[Math.floor(r() * T.emoji.length)], 0, 0); ctx.restore();
+/* frame patterns, and little shapes pinned on the photo corners */
+function funBack(ctx, T, W, H) {
+  const r = rng(11), C = T.colors, u = W / 12;
+  ctx.fillStyle = C[0];
+  if (T.fun === "stripes") for (let x = 0; x < W; x += u) ctx.fillRect(x, 0, u / 2, H);
+  else if (T.fun === "checker") { for (let y = 0; y * u < H; y++) for (let x = y % 2; x < 12; x += 2) ctx.fillRect(x * u, y * u, u, u); }
+  else if (T.fun === "polka") { for (let y = 0; y * u * .6 < H + u; y++) for (let x = 0; x <= 12; x++) { ctx.beginPath(); ctx.arc((x + (y % 2) / 2) * u, y * u * .6, u * .17, 0, 7); ctx.fill(); } }
+  else if (T.fun === "gingham") for (let v = 0; v < H; v += u) { ctx.fillRect(0, v, W, u / 2); if (v < W) ctx.fillRect(v, 0, u / 2, H); }
+  else if (T.fun === "pixels") {
+    const q = u / 7;
+    for (let y = 0; y * u < H; y++) for (let x = 0; x < 12; x++) {
+      if (r() < .3) continue;
+      const px = Math.round((x + r() * .6) * 7) * q, py = Math.round((y + r() * .6) * 7) * q;
+      ctx.fillStyle = C[Math.floor(r() * C.length)]; ctx.globalAlpha = .5 + r() * .5;
+      if (r() < .4) { ctx.fillRect(px + q, py, q, q * 3); ctx.fillRect(px, py + q, q * 3, q); } else ctx.fillRect(px, py, q, q);
     }
-  } else if (T.deco === "gingham") {
-    for (let v = 0; v < Math.max(W, H); v += 56) { ctx.fillRect(v, 0, 28, H); ctx.fillRect(0, v, W, 28); }
-  } else if (T.deco === "grid") {
-    ctx.strokeStyle = T.decoColor; ctx.lineWidth = 2;
-    for (let v = 28; v < Math.max(W, H); v += 28) {
-      ctx.beginPath(); ctx.moveTo(v, 0); ctx.lineTo(v, H); ctx.moveTo(0, v); ctx.lineTo(W, v); ctx.stroke();
-    }
-  } else if (T.deco === "grain" || T.deco === "riso") {
-    if (T.deco === "riso") {
-      ctx.globalCompositeOperation = "multiply";
-      [["#ff8a9a", .18, .15, .55], ["#7fb2f0", .85, .35, .5], ["#ffd166", .2, .8, .45], ["#ff8a9a", .9, .95, .4]].forEach(([c, x, y, rr]) => {
-        ctx.fillStyle = c; ctx.globalAlpha = .55; ctx.beginPath(); ctx.arc(x * W, y * H, rr * W, 0, 7); ctx.fill();
-      });
-      ctx.globalCompositeOperation = "source-over";
-    }
-    ctx.fillStyle = "#000";
-    for (let k = 0; k < W * H / 140; k++) { ctx.globalAlpha = .04 + r() * .08; ctx.fillRect(r() * W, r() * H, 1.6, 1.6); }
-  } else if (T.deco === "doodle") {
-    ctx.strokeStyle = T.decoColor; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.globalAlpha = .8;
-    for (let k = 0; k < W * H / 16000; k++) {
-      const x = r() * W, y = r() * H, sz = 10 + r() * 16, kind = Math.floor(r() * 4);
-      ctx.beginPath();
-      if (kind === 0) { for (let j = 0; j < 10; j++) { const rr = j % 2 ? sz * .45 : sz, a = Math.PI / 5 * j; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); }
-      else if (kind === 1) ctx.arc(x, y, sz * .5, 0, 7);
-      else if (kind === 2) { ctx.moveTo(x - sz, y); for (let j = 1; j <= 4; j++) ctx.quadraticCurveTo(x - sz + (j - .5) * sz / 2, y + (j % 2 ? -8 : 8), x - sz + j * sz / 2, y); }
-      else { ctx.moveTo(x - sz * .6, y); ctx.lineTo(x + sz * .6, y); ctx.moveTo(x, y - sz * .6); ctx.lineTo(x, y + sz * .6); }
-      ctx.stroke();
-    }
-    ctx.lineCap = "butt";
-  } else if (T.deco === "film") {
     ctx.globalAlpha = 1;
-    for (let y = 14; y < H - 20; y += 36) { ctx.beginPath(); ctx.roundRect(6, y, 14, 20, 4); ctx.roundRect(W - 20, y, 14, 20, 4); ctx.fill(); }
+  } else if (T.fun === "clouds") {
+    const cell = u * 2;
+    for (let y = 0; y * cell * .8 < H; y++) for (let x = -1; x * cell < W; x++) {
+      const px = (x + (y % 2) / 2 + .3 + r() * .4) * cell, py = (y + .5) * cell * .8, z = u * (.34 + r() * .16);
+      ctx.fillStyle = C[(x + y * 2 + 3) % 3];
+      if ((x + y * 2 + 3) % 3 === 2) { star(ctx, px, py, z * .8); continue; }
+      ctx.beginPath(); for (const [a, b, q] of [[-1.1, .2, .7], [0, -.2, 1], [1.1, .2, .7]]) { ctx.moveTo(px + a * z + q * z, py + b * z); ctx.arc(px + a * z, py + b * z, q * z, 0, 7); } ctx.fill();
+    }
   }
-  ctx.globalAlpha = 1;
+  else if (T.fun === "rays") {
+    const n = 18, R = Math.hypot(W, H);
+    for (let k = 0; k < n; k++) { const a = Math.PI * 2 * k / n; ctx.beginPath(); ctx.moveTo(W / 2, H * .55); ctx.arc(W / 2, H * .55, R, a, a + Math.PI / n); ctx.fill(); }
+  } else if (T.fun === "waves") {
+    const band = u * 1.5;
+    for (let k = -1; k * band < H + band; k++) {
+      ctx.fillStyle = C[(k + C.length) % C.length]; ctx.beginPath(); ctx.moveTo(0, H);
+      for (let x = 0; x <= W + 6; x += 6) ctx.lineTo(x, k * band + Math.sin(x / W * Math.PI * 5) * u * .35);
+      ctx.lineTo(W + 6, H); ctx.fill();
+    }
+  } else if (T.fun === "hearts" || T.fun === "petals") {
+    const cell = u * 1.05;
+    for (let y = 0; y * cell < H; y++) for (let x = 0; x * cell < W; x++) {
+      ctx.save(); ctx.translate((x + .5 + (r() - .5) * .45) * cell, (y + .5 + (r() - .5) * .45) * cell);
+      const z = u * (.0042 + r() * .0032); ctx.scale(z, z); ctx.rotate(T.fun === "hearts" ? (r() - .5) * .9 : r() * 6.3);
+      ctx.fillStyle = C[Math.floor(r() * C.length)]; ctx.beginPath(); (T.fun === "hearts" ? heartPath : petalPath)(ctx); ctx.fill(); ctx.restore();
+    }
+  } else {   // shapes spread evenly: one per cell, nudged
+    const cell = T.fun === "daisies" ? u * 1.5 : u * .95;
+    for (let y = 0; y * cell < H; y++) for (let x = 0; x * cell < W; x++) {
+      const px = (x + .5 + (r() - .5) * .5) * cell, py = (y + .5 + (r() - .5) * .5) * cell, c = C[Math.floor(r() * C.length)], a = r() * 6.3;
+      if (T.fun === "daisies") { pin(ctx, "daisy", px, py, u * (.8 + r() * .5), a); continue; }
+      ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.fillStyle = ctx.strokeStyle = c; ctx.lineWidth = u * .13; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      const kind = Math.floor(r() * 4), z = u * .2;
+      ctx.beginPath();
+      if (kind === 0) { ctx.arc(0, 0, z * .7, 0, 7); ctx.fill(); }
+      else if (kind === 1) { ctx.moveTo(-z * 1.6, 0); ctx.quadraticCurveTo(-z * .8, -z * 1.5, 0, 0); ctx.quadraticCurveTo(z * .8, z * 1.5, z * 1.6, 0); ctx.stroke(); }
+      else if (kind === 2) { ctx.moveTo(-z, 0); ctx.lineTo(z, 0); ctx.stroke(); }
+      else star(ctx, 0, 0, z * 1.1);
+      ctx.restore();
+    }
+  }
 }
-
+function heartPath(ctx) {
+  ctx.moveTo(0, 40); ctx.bezierCurveTo(-62, 0, -44, -46, -20, -38); ctx.bezierCurveTo(-8, -35, 0, -24, 0, -18);
+  ctx.bezierCurveTo(0, -24, 8, -35, 20, -38); ctx.bezierCurveTo(44, -46, 62, 0, 0, 40);
+}
+function petalPath(ctx) {   // one cherry petal, stem at 0,0, notch at the far end
+  ctx.moveTo(0, 0); ctx.bezierCurveTo(-26, -12, -22, -40, -8, -46); ctx.lineTo(0, -38); ctx.lineTo(8, -46); ctx.bezierCurveTo(22, -40, 26, -12, 0, 0);
+}
+// One shape about s wide, centred on x, y, with a white sticker rim.
+function pin(ctx, kind, x, y, s, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s / 100, s / 100);
+  ctx.lineJoin = ctx.lineCap = "round";
+  const rim = (path, fill) => { ctx.beginPath(); path(); ctx.closePath(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 14; ctx.stroke(); ctx.fillStyle = fill; ctx.fill(); };
+  const oval = (a, b, rx, ry, t, fill) => { ctx.beginPath(); ctx.ellipse(a, b, rx, ry, t, 0, 7); ctx.fillStyle = fill; ctx.fill(); };
+  if (kind === "daisy") {
+    for (let k = 0; k < 8; k++) { const a = Math.PI / 4 * k; oval(Math.cos(a) * 30, Math.sin(a) * 30, 20, 13, a, "#fff"); }
+    oval(0, 0, 15, 15, 0, "#ffc93c");
+  } else if (kind === "smile") {
+    rim(() => ctx.arc(0, 0, 42, 0, 7), "#ffdf3d");
+    oval(-14, -9, 5, 9, 0, "#3a2a10"); oval(14, -9, 5, 9, 0, "#3a2a10");
+    ctx.beginPath(); ctx.arc(0, 3, 23, .25, Math.PI - .25); ctx.strokeStyle = "#3a2a10"; ctx.lineWidth = 6; ctx.stroke();
+    oval(-27, 8, 6, 4, 0, "#ff9a76"); oval(27, 8, 6, 4, 0, "#ff9a76");
+  } else if (kind === "heart" || kind === "pheart") {
+    rim(() => heartPath(ctx), kind === "pheart" ? "#b06bff" : "#ff4f95");
+    oval(-23, -18, 9, 5, -.7, "rgba(255,255,255,.8)");
+  } else if (kind === "star") {
+    rim(() => { for (let k = 0; k < 10; k++) { const a = Math.PI / 5 * k - Math.PI / 2, q = k % 2 ? 22 : 44; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); } }, "#ffd62e");
+  } else if (kind === "spark") {
+    rim(() => { ctx.moveTo(0, -46); for (const [a, b] of [[40, 0], [0, 46], [-40, 0], [0, -46]]) ctx.quadraticCurveTo(0, 0, a, b); }, "#ffe14d");
+  } else if (kind === "bolt") {
+    rim(() => [[8, -46], [-28, 8], [-4, 8], [-10, 46], [28, -10], [4, -10]].forEach(q => ctx.lineTo(...q)), "#d9ff43");
+  } else if (kind === "chii" || kind === "hachi" || kind === "usagi") {   // fan-drawn, simple shapes
+    const line = "#7a5560", skin = kind === "usagi" ? "#fff0b3" : "#fff", blue = "#8fb9e8";
+    const part = (path, fill) => { rim(path, fill); ctx.beginPath(); path(); ctx.closePath(); ctx.strokeStyle = line; ctx.lineWidth = 3.2; ctx.stroke(); };
+    for (const m of [-1, 1]) {
+      if (kind === "chii") { part(() => ctx.arc(m * 25, -22, 11, 0, 7), skin); oval(m * 25, -22, 5, 5, 0, "#ffc4d3"); }
+      if (kind === "hachi") part(() => { ctx.moveTo(m * 38, -4); ctx.lineTo(m * 33, -42); ctx.lineTo(m * 8, -26); }, blue);
+      if (kind === "usagi") { part(() => ctx.ellipse(m * 14, -36, 8.5, 24, m * .1, 0, 7), skin); oval(m * 14, -36, 4, 16, m * .1, "#ffb9cb"); }
+    }
+    const head = () => ctx.ellipse(0, 9, 43, 36, 0, 0, 7);
+    part(head, skin);
+    if (kind === "hachi") {   // blue hair parted in the middle
+      ctx.save(); ctx.beginPath(); head(); ctx.clip(); ctx.fillStyle = blue;
+      for (const m of [-1, 1]) { ctx.beginPath(); ctx.moveTo(m * 3, -30); ctx.quadraticCurveTo(m * 12, -4, m * 46, 4); ctx.lineTo(m * 50, -34); ctx.fill(); }
+      ctx.restore(); ctx.beginPath(); head(); ctx.strokeStyle = line; ctx.lineWidth = 3.2; ctx.stroke();
+    }
+    for (const m of [-1, 1]) {
+      oval(m * 15, 9, 4.6, 5.6, 0, "#33242b"); oval(m * 15 + 1.4, 7, 1.7, 2, 0, "#fff");
+      oval(m * 28, 19, 7.5, 5, 0, "#ffb0c6");
+      ctx.beginPath(); ctx.moveTo(m * 12, -5); ctx.lineTo(m * 19, -1); ctx.strokeStyle = line; ctx.lineWidth = 2.6; ctx.stroke();
+    }
+    if (kind === "chii") { ctx.beginPath(); ctx.arc(-3.5, 16, 3.5, 0, Math.PI); ctx.moveTo(7, 16); ctx.arc(3.5, 16, 3.5, 0, Math.PI); ctx.strokeStyle = line; ctx.lineWidth = 2.6; ctx.stroke(); }
+    else { ctx.beginPath(); ctx.arc(0, 16, 8, 0, Math.PI); ctx.closePath(); ctx.fillStyle = "#ff7d98"; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 2.6; ctx.stroke(); }
+  } else if (kind === "blossom") {
+    for (const pass of [0, 1]) for (let k = 0; k < 5; k++) { ctx.save(); ctx.rotate(Math.PI * .4 * k); ctx.beginPath(); petalPath(ctx); ctx.closePath();
+      if (pass) { ctx.fillStyle = "#ff8fbd"; ctx.fill(); } else { ctx.strokeStyle = "#fff"; ctx.lineWidth = 14; ctx.stroke(); } ctx.restore(); }
+    for (let k = 0; k < 5; k++) { const a = Math.PI * .4 * k - Math.PI / 2; oval(Math.cos(a) * 13, Math.sin(a) * 13, 2.6, 2.6, 0, "#fff3a6"); }
+    oval(0, 0, 6, 6, 0, "#ff4f8f");
+  } else if (kind === "wingstar" || kind === "wand") {
+    const wand = kind === "wand";
+    if (wand) { ctx.translate(6, -14); ctx.scale(.8, .8); rim(() => ctx.roundRect(-5, 20, 10, 58, 5), "#ff6fa8"); }
+    for (const m of [-1, 1]) rim(() => { ctx.moveTo(m * 18, 6); ctx.quadraticCurveTo(m * 32, -28, m * 54, -26); ctx.quadraticCurveTo(m * 54, -12, m * 46, -8); ctx.quadraticCurveTo(m * 46, 4, m * 36, 6); ctx.quadraticCurveTo(m * 32, 14, m * 18, 12); }, wand ? "#fff" : "#ffe3ef");
+    if (wand) for (const m of [-1, 1]) { ctx.beginPath(); ctx.moveTo(m * 24, 4); ctx.quadraticCurveTo(m * 34, -14, m * 48, -18); ctx.strokeStyle = "#ffb3d1"; ctx.lineWidth = 3; ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(0, 0, 27, 0, 7); ctx.strokeStyle = "#fff"; ctx.lineWidth = 15; ctx.stroke(); ctx.strokeStyle = "#ff6fa8"; ctx.lineWidth = 7; ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 0, 23, 0, 7); ctx.fill(); ctx.fillStyle = "#ffcc2e"; star(ctx, 0, 0, 22);
+  } else if (kind === "mic") {
+    ctx.rotate(.5);
+    rim(() => { ctx.moveTo(-12, -8); ctx.lineTo(12, -8); ctx.lineTo(7, 46); ctx.lineTo(-7, 46); }, "#3a2a5c");
+    rim(() => ctx.arc(0, -22, 21, 0, 7), "#d9c7ff"); rim(() => ctx.roundRect(-15, -8, 30, 9, 4), "#ffd84d");
+    ctx.strokeStyle = "#a88be8"; ctx.lineWidth = 2.5; for (const v of [-9, 0, 9]) { ctx.beginPath(); ctx.moveTo(v, -39); ctx.lineTo(v, -10); ctx.moveTo(-17, -24 + v); ctx.lineTo(17, -24 + v); ctx.stroke(); }
+  } else if (kind === "bear") {
+    for (const m of [-1, 1]) { rim(() => ctx.arc(m * 29, -24, 15, 0, 7), "#ff9cc4"); oval(m * 29, -24, 8, 8, 0, "#ffd3e4"); }
+    rim(() => ctx.ellipse(0, 6, 43, 37, 0, 0, 7), "#ff9cc4"); oval(0, 17, 17, 13, 0, "#ffe6f0"); oval(0, 11, 6, 4.5, 0, "#7a3355");
+    for (const m of [-1, 1]) { oval(m * 17, 0, 4.6, 5.6, 0, "#5a2340"); oval(m * 29, 13, 6, 4, 0, "#ff6fa5"); }
+    ctx.beginPath(); ctx.moveTo(0, 15); ctx.lineTo(0, 20); ctx.moveTo(-6, 20); ctx.quadraticCurveTo(0, 26, 6, 20); ctx.strokeStyle = "#7a3355"; ctx.lineWidth = 3; ctx.stroke();
+  } else if (kind === "cloud") {
+    const puffs = [[-26, 8, 20], [0, -8, 28], [27, 8, 19], [0, 14, 20]];
+    for (const [g, c] of [[7, "#7cc3ff"], [0, "#fff"]]) for (const [a, b, q] of puffs) oval(a, b, q + g, q + g, 0, c);
+    for (const m of [-1, 1]) { oval(m * 11, 0, 3.6, 4.6, 0, "#3b6ea5"); oval(m * 20, 8, 5, 3.4, 0, "#ffb3cf"); }
+    ctx.beginPath(); ctx.arc(0, 5, 5, .2, Math.PI - .2); ctx.strokeStyle = "#3b6ea5"; ctx.lineWidth = 3; ctx.stroke();
+  } else if (kind === "whale") {
+    rim(() => { ctx.moveTo(-44, 8); ctx.bezierCurveTo(-44, -34, 16, -34, 24, -2); ctx.quadraticCurveTo(32, 0, 34, -14); ctx.quadraticCurveTo(18, -22, 24, -34); ctx.quadraticCurveTo(36, -34, 38, -24);
+      ctx.quadraticCurveTo(42, -34, 54, -30); ctx.quadraticCurveTo(54, -16, 44, -12); ctx.bezierCurveTo(46, 40, -40, 46, -44, 8); }, "#4fa8f5");
+    ctx.beginPath(); ctx.moveTo(-42, 14); ctx.quadraticCurveTo(-8, 24, 26, 14); ctx.bezierCurveTo(10, 38, -36, 36, -42, 14); ctx.fillStyle = "#dff2ff"; ctx.fill();
+    oval(-24, 3, 4.4, 5.4, 0, "#143a66"); oval(-14, 11, 6, 3.8, 0, "#ff9fc0");
+    ctx.strokeStyle = "#4fa8f5"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-10, -28); ctx.quadraticCurveTo(-10, -42, -22, -42); ctx.moveTo(-10, -28); ctx.quadraticCurveTo(-10, -42, 2, -42); ctx.stroke();
+  } else if (kind === "berry") {
+    rim(() => { ctx.moveTo(0, 46); ctx.bezierCurveTo(-26, 34, -46, 0, -34, -18); ctx.bezierCurveTo(-24, -32, 24, -32, 34, -18); ctx.bezierCurveTo(46, 0, 26, 34, 0, 46); }, "#ff3f63");
+    for (const [a, b] of [[-18, -4], [0, -10], [18, -4], [-10, 12], [10, 12], [0, 28]]) oval(a, b, 2.6, 4.2, 0, "#ffe58a");
+    for (const a of [-1, -.5, 0, .5, 1]) oval(a * 20, -26 + Math.abs(a) * 5, 7, 13, a * 1.1, "#3fc46b");
+  } else if (kind === "melon") {
+    rim(() => ctx.arc(0, -18, 48, 0, Math.PI), "#2fae5d");
+    ctx.beginPath(); ctx.arc(0, -18, 41, 0, Math.PI); ctx.fillStyle = "#e9ffd9"; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -18, 36, 0, Math.PI); ctx.fillStyle = "#ff5673"; ctx.fill();
+    for (const [a, b] of [[-20, -8], [0, -6], [20, -8], [-10, 6], [10, 6]]) oval(a, b, 2.6, 4.4, 0, "#3a1420");
+  } else if (kind === "pixel") {
+    const rows = ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"], q = 12;
+    for (const [grow, c] of [[5, "#fff"], [0, "#ff4fa3"]]) { ctx.fillStyle = c;
+      rows.forEach((t, y) => [...t].forEach((v, x) => { if (v === "1") ctx.fillRect((x - 3.5) * q - grow, (y - 3) * q - grow, q + grow * 2 + .5, q + grow * 2 + .5); })); }
+    ctx.fillStyle = "#fff"; ctx.fillRect(-2.5 * q, -2 * q, q, q);
+  } else if (kind === "bunny" || kind === "chick" || kind === "kitty") {
+    // our own round little animals: a lilac bunny, a yellow chick, a peach kitten
+    const [body, inner] = { bunny: ["#dccbff", "#ffb3d4"], chick: ["#ffe36b", "#ff9d3c"], kitty: ["#ffd2ae", "#ff9fb0"] }[kind];
+    const ears = m => {
+      if (kind === "bunny") { rim(() => ctx.ellipse(m * 17, -36, 9, 24, m * .22, 0, 7), body); oval(m * 17, -36, 4.5, 16, m * .22, inner); }
+      if (kind === "kitty") { rim(() => { ctx.moveTo(m * 36, -8); ctx.lineTo(m * 33, -42); ctx.lineTo(m * 8, -28); }, body); ctx.beginPath(); ctx.moveTo(m * 30, -18); ctx.lineTo(m * 29, -33); ctx.lineTo(m * 17, -26); ctx.fillStyle = inner; ctx.fill(); }
+      if (kind === "chick") rim(() => ctx.ellipse(m * 40, 14, 9, 14, -m * .5, 0, 7), body);
+    };
+    ears(-1); ears(1);
+    if (kind === "chick") rim(() => { ctx.moveTo(-5, -28); ctx.quadraticCurveTo(-12, -46, 0, -44); ctx.quadraticCurveTo(12, -48, 5, -28); }, body);
+    rim(() => ctx.ellipse(0, 8, 41, 36, 0, 0, 7), body);
+    for (const m of [-1, 1]) { oval(m * 15, 4, 4.6, 6, 0, "#43313f"); oval(m * 15 + 1.5, 2, 1.7, 2, 0, "#fff"); oval(m * 26, 14, 7, 4.5, 0, "rgba(255,110,150,.55)"); }
+    if (kind === "chick") { ctx.beginPath(); ctx.moveTo(-7, 11); ctx.lineTo(7, 11); ctx.lineTo(0, 19); ctx.closePath(); ctx.fillStyle = inner; ctx.fill(); }
+    else { ctx.beginPath(); ctx.arc(-4, 12, 4, 0, Math.PI); ctx.moveTo(8, 12); ctx.arc(4, 12, 4, 0, Math.PI); ctx.strokeStyle = "#43313f"; ctx.lineWidth = 3; ctx.stroke(); }
+  } else if (kind === "bow" || kind === "bluebow") {
+    const [c, dark] = kind === "bow" ? ["#ff5fa2", "#e63b84"] : ["#6cbcff", "#2f8fe8"];
+    rim(() => { ctx.moveTo(-4, 4); ctx.lineTo(-26, 44); ctx.lineTo(-10, 38); ctx.lineTo(0, 12); ctx.lineTo(10, 38); ctx.lineTo(26, 44); ctx.lineTo(4, 4); }, dark);
+    for (const m of [-1, 1]) {
+      rim(() => { ctx.moveTo(0, 0); ctx.bezierCurveTo(m * 18, -34, m * 50, -38, m * 50, -14); ctx.bezierCurveTo(m * 52, 6, m * 48, 26, m * 34, 22); ctx.bezierCurveTo(m * 20, 18, m * 8, 8, 0, 0); }, c);
+      ctx.beginPath(); ctx.moveTo(m * 12, -2); ctx.quadraticCurveTo(m * 24, -10, m * 34, -8); ctx.strokeStyle = dark; ctx.lineWidth = 5; ctx.stroke();
+    }
+    oval(0, 0, 11, 13, 0, dark);
+  }
+  ctx.restore();
+}
+// After all photos are drawn, so no photo covers a shape. Corners only, to keep faces clear.
+function drawPins(ctx, T, slots) {
+  const big = T.pinSize > .16, inX = big ? .32 : .2, inY = big ? .46 : .25;
+  const grid = slots.length > 1 && slots[1][0] !== slots[0][0];
+  slots.forEach(([x, y, pw, ph], i) => {
+    const n = T.pins.length, s = pw * (T.pinSize || .15), left = grid ? i % 2 === 0 : i % 2 === 1, low = grid && i % 2 === 1;   // one each, on alternating outer corners
+    const put = (kind, l, bottom, z) => pin(ctx, kind, l ? x + z * inX : x + pw - z * inX, bottom ? y + ph - z * inY : y + z * inY, z, l ? -.25 : .25);
+    put(T.pins[(grid && n === 2 ? i + (i >> 1) : i) % n], left, low, s);
+    if (!grid && i === slots.length - 1) put(T.pins[(i + 1) % n], !left, true, s * .85);
+  });
+}
 function paintBackground(ctx, T, W, H) {
-  if (Array.isArray(T.bg)) {
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    T.bg.forEach((c, k) => g.addColorStop(k / (T.bg.length - 1), c));
-    ctx.fillStyle = g;
-  } else ctx.fillStyle = T.bg;
-  ctx.fillRect(0, 0, W, H);
-  decorate(ctx, T, W, H);
+  ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
+  funBack(ctx, T, W, H);
 }
 function drawSlot(ctx, T, F, s, x, y, pw, ph, i) {
-  if (T.ink) {
-    const b = Math.max(4, pw / 60);
-    ctx.fillStyle = T.ink; ctx.fillRect(x - b + b * 1.1, y - b + b * 1.1, pw + b * 2, ph + b * 2);
-    ctx.fillStyle = T.border; ctx.fillRect(x - b, y - b, pw + b * 2, ph + b * 2);
-    ctx.lineWidth = 3; ctx.strokeStyle = T.ink; ctx.strokeRect(x - b, y - b, pw + b * 2, ph + b * 2);
-  } else if (T.border) {
-    const b = T.thick ? 12 : 6;
-    ctx.fillStyle = T.border; ctx.shadowColor = "rgba(0,0,0,.14)"; ctx.shadowBlur = 12;
-    ctx.beginPath(); ctx.roundRect(x - b, y - b, pw + b * 2, ph + b * 2, T.thick ? 4 : 14); ctx.fill();
-    ctx.shadowBlur = 0;
-  }
+  const b = pw / 60;
+  ctx.fillStyle = T.border; ctx.shadowColor = "rgba(0,0,0,.14)"; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.roundRect(x - b, y - b, pw + b * 2, ph + b * 2, pw * .06); ctx.fill();
+  ctx.shadowBlur = 0;
   ctx.save();
-  ctx.beginPath(); ctx.roundRect(x, y, pw, ph, T.ink || T.font ? 2 : 10); ctx.clip();
+  ctx.beginPath(); ctx.roundRect(x, y, pw, ph, pw * .045); ctx.clip();
   if (s) {
     s = smoothSkin(s, pw, ph);
     const native = nativeFilter || F.css === "none", pic = native ? s : filtered(s, F.css, pw, ph);
@@ -698,27 +814,25 @@ function drawSlot(ctx, T, F, s, x, y, pw, ph, i) {
     }
   } else {
     ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(x, y, pw, ph);
-    ctx.fillStyle = T.sub; ctx.font = `700 ${ph / 4}px "Dancing Script", cursive`;
+    ctx.fillStyle = T.border === T.text ? T.edge : T.text; ctx.font = `800 ${ph / 4}px "Baloo 2", sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(i + 1, x + pw / 2, y + ph / 2);
   }
   ctx.restore();
 }
-// Caption and date in the footer that starts at fy; k scales the 190px-tall footer.
+// Caption and date, chubby and outlined, in the footer that starts at fy; k scales the 190px-tall footer.
 function drawCaption(ctx, T, W, fy, k) {
+  k = Math.min(k, 1.1);
   const date = $("showDate").checked;
+  const write = (t, y, size, weight, color, rim) => {
+    ctx.font = `${weight} ${size}px "Baloo 2", sans-serif`;
+    ctx.lineJoin = "round"; ctx.lineWidth = rim; ctx.strokeStyle = T.edge; ctx.strokeText(t, W / 2, y, W * .92);
+    ctx.fillStyle = color; ctx.fillText(t, W / 2, y, W * .92);
+  };
+  const d = new Date(), j = Math.min(k, 1);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillStyle = T.text;
-  ctx.font = T.font ? `${66 * k}px ${T.font}` : `700 ${64 * k}px "Dancing Script", cursive`;
-  ctx.fillText($("caption").value, W / 2, fy + (date ? 78 : 95) * Math.min(k, 1));
-  if (date) {
-    ctx.fillStyle = T.sub;
-    ctx.font = T.font ? `700 ${24 * Math.min(k, 1)}px "Space Mono", monospace` : `600 ${26 * Math.min(k, 1)}px "Quicksand", sans-serif`;
-    const d = new Date();
-    ctx.fillText(`${String(d.getDate()).padStart(2, "0")} · ${String(d.getMonth() + 1).padStart(2, "0")} · ${d.getFullYear()}`,
-      W / 2, fy + 140 * Math.min(k, 1));
-  }
+  write($("caption").value, fy + (date ? 84 : 100) * j, 66 * k, 800, T.text, 14 * k);
+  if (date) write(`${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`, fy + 146 * j, 28 * j, 700, T.sub, 9 * j);
 }
-
 function render(forExport = false) {
   const L = LAYOUTS[state.layout], T = THEMES[state.theme], F = FILTERS[state.filter];
   const pad = 36, gap = 18, foot = 190;
@@ -731,15 +845,8 @@ function render(forExport = false) {
   paintBackground(ctx, T, W, H);
   active().forEach((s, i) =>
     drawSlot(ctx, T, F, s, pad + (i % L.cols) * (pw + gap), pad + Math.floor(i / L.cols) * (ph + gap), pw, ph, i));
+  drawPins(ctx, T, active().map((_, i) => [pad + (i % L.cols) * (pw + gap), pad + Math.floor(i / L.cols) * (ph + gap), pw, ph]));
   drawCaption(ctx, T, W, H - foot, L.cols === 1 ? 1 : 1.15);
-
-  // washi tape on top of each photo
-  if (T.tape) active().forEach((_, i) => {
-    const x = pad + (i % L.cols) * (pw + gap), y = pad + Math.floor(i / L.cols) * (ph + gap);
-    ctx.save(); ctx.translate(x + pw / 2, y - 4); ctx.rotate((i % 2 ? 1 : -1) * .06);
-    ctx.fillStyle = ["rgba(255,175,204,.75)", "rgba(189,224,254,.75)", "rgba(255,230,167,.8)", "rgba(205,180,219,.75)"][i % 4];
-    ctx.fillRect(-55, -14, 110, 28); ctx.restore();
-  });
 
   // stickers, on top of everything
   stickers.forEach((s, i) => {
@@ -896,6 +1003,7 @@ function gifCard(src) {
   const ctx = gifCanvas.getContext("2d", { willReadFrequently: true });
   paintBackground(ctx, T, GIF.w, GIF.h);
   drawSlot(ctx, T, F, src, GIF.pad, GIF.pad, GIF.pw, GIF.ph, 0);
+  drawPins(ctx, T, [[GIF.pad, GIF.pad, GIF.pw, GIF.ph]]);
   drawCaption(ctx, T, GIF.w, GIF.h - GIF.foot - 8, .55);
   return ctx.getImageData(0, 0, GIF.w, GIF.h);
 }
@@ -1095,7 +1203,7 @@ applyPreviewFilter();
 drawThumbs();
 render();
 document.fonts.ready.then(render);
-Promise.all([document.fonts.load('700 40px "Dancing Script"'), document.fonts.load('600 20px "Quicksand"'), document.fonts.load('20px "Patrick Hand"'), document.fonts.load('700 20px "Space Mono"')]).then(render).catch(() => {});
+Promise.all([document.fonts.load('20px "Patrick Hand"'), document.fonts.load('700 20px "Space Mono"'), document.fonts.load('800 40px "Baloo 2"'), document.fonts.load('700 20px "Baloo 2"')]).then(render).catch(() => {});
 openCamera();
 
 // background hearts
