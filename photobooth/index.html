@@ -416,6 +416,63 @@ function filtered(src, css, w, h) {
   return canvas;
 }
 
+// Booth light: the photo screened over itself lifts the mid-tones without burning the whites. css is the live-view match.
+const LIGHT = { add: .55, css: "brightness(1.22)" };
+
+/* ---------- skin smoothing: an edge-keeping blur (guided filter), only where the colour looks like skin ---------- */
+const SKIN = { eps: 20 ** 2, mix: .85 };   // how strong a detail still counts as skin texture, and how much of it goes
+// Mean over a (2r+1) square, in two running-sum passes.
+function boxMean(src, w, h, r) {
+  const tmp = new Float32Array(src.length), out = new Float32Array(src.length);
+  const pass = (a, b, lines, len, line, step) => {
+    for (let k = 0; k < lines; k++) {
+      const o = k * line;
+      let sum = 0, n = 0;
+      for (let i = 0; i < Math.min(r, len); i++) { sum += a[o + i * step]; n++; }
+      for (let i = 0; i < len; i++) {
+        if (i + r < len) { sum += a[o + (i + r) * step]; n++; }
+        if (i - r - 1 >= 0) { sum -= a[o + (i - r - 1) * step]; n--; }
+        b[o + i * step] = sum / n;
+      }
+    }
+  };
+  pass(src, tmp, h, w, w, 1); pass(tmp, out, w, h, 1, w);
+  return out;
+}
+const skinCache = new WeakMap();   // photo -> its last smoothed copy
+function smoothSkin(src, w, h) {
+  w = Math.round(w); h = Math.round(h);
+  const key = w + "x" + h, old = skinCache.get(src);
+  if (old && old.key === key) return old.canvas;
+  const { eps, mix } = SKIN, r = Math.max(3, Math.round(w / 65)), N = w * h;
+  const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(src, 0, 0, w, h);
+  const img = ctx.getImageData(0, 0, w, h), d = img.data;
+  const up = (v, a, b) => v <= a ? 0 : v >= b ? 1 : (v - a) / (b - a);
+  let mask = new Float32Array(N);
+  for (let p = 0, i = 0; p < N; p++, i += 4) {
+    const R = d[i], G = d[i + 1], B = d[i + 2];
+    const y = .299 * R + .587 * G + .114 * B, cb = 128 - .169 * R - .331 * G + .5 * B, cr = 128 + .5 * R - .419 * G - .081 * B;
+    mask[p] = up(cr, 129, 137) * (1 - up(cr, 170, 178)) * up(cb, 72, 80) * (1 - up(cb, 124, 131)) * up(y, 30, 60);
+  }
+  mask = boxMean(mask, w, h, Math.max(1, r >> 1));
+  const ch = new Float32Array(N), sq = new Float32Array(N);
+  for (let c = 0; c < 3; c++) {
+    for (let p = 0; p < N; p++) { const v = d[p * 4 + c]; ch[p] = v; sq[p] = v * v; }
+    const mean = boxMean(ch, w, h, r), a = boxMean(sq, w, h, r), b = new Float32Array(N);
+    for (let p = 0; p < N; p++) {
+      const v = Math.max(0, a[p] - mean[p] * mean[p]);
+      a[p] = v / (v + eps); b[p] = mean[p] * (1 - a[p]);
+    }
+    const ma = boxMean(a, w, h, r), mb = boxMean(b, w, h, r);
+    for (let p = 0; p < N; p++) d[p * 4 + c] = ch[p] + (ma[p] * ch[p] + mb[p] - ch[p]) * mask[p] * mix;
+  }
+  ctx.putImageData(img, 0, 0);
+  skinCache.set(src, { key, canvas });
+  return canvas;
+}
+
 /* ---------- camera ---------- */
 async function openCamera() {
   if (stream) stream.getTracks().forEach(t => t.stop());
@@ -436,7 +493,10 @@ async function openCamera() {
   updateMirror();
 }
 function updateMirror() { video.classList.toggle("mirror", $("mirror").checked); }
-function applyPreviewFilter() { video.style.filter = FILTERS[state.filter].css; }
+function applyPreviewFilter() { 
+  const css = FILTERS[state.filter].css;
+  video.style.filter = (css === "none" ? "" : css + " ") + LIGHT.css;
+}
 
 // The camera picture cropped to 4:3 (and mirrored if chosen), at most maxW wide.
 function grabFrame(maxW = 1280) {
@@ -612,9 +672,14 @@ function drawSlot(ctx, T, F, s, x, y, pw, ph, i) {
   ctx.save();
   ctx.beginPath(); ctx.roundRect(x, y, pw, ph, T.ink || T.font ? 2 : 10); ctx.clip();
   if (s) {
-    if (nativeFilter || F.css === "none") {
-      ctx.filter = F.css; ctx.drawImage(s, x, y, pw, ph); ctx.filter = "none";
-    } else ctx.drawImage(filtered(s, F.css, pw, ph), x, y, pw, ph);
+    s = smoothSkin(s, pw, ph);
+    const native = nativeFilter || F.css === "none", pic = native ? s : filtered(s, F.css, pw, ph);
+    if (native) ctx.filter = F.css;
+    ctx.drawImage(pic, x, y, pw, ph);
+    ctx.globalCompositeOperation = "screen"; ctx.globalAlpha = LIGHT.add;
+    ctx.drawImage(pic, x, y, pw, ph);
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+    ctx.filter = "none";
     if (F.tint) { ctx.globalCompositeOperation = "soft-light"; ctx.globalAlpha = F.tint[1];
       ctx.fillStyle = F.tint[0]; ctx.fillRect(x, y, pw, ph); }
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
@@ -843,12 +908,14 @@ async function recordGif() {
     lookAt(document.querySelector(".cam"));
     await countdown();
     $("badge").innerHTML = '<span class="rec">●</span> Đang quay…';
-    const frames = [];
+    const clips = [], frames = [];
     for (let k = 0; k < 20; k++) {           // 2 s at 10 fps
       const t = performance.now();
-      frames.push(gifCard(grabFrame(GIF.pw)));
+      clips.push(grabFrame(GIF.pw));
       await sleep(Math.max(0, 100 - (performance.now() - t)));
     }
+    $("gifStatus").textContent = "Đang tạo GIF…";
+    for (const c of clips) { await sleep(0); frames.push(gifCard(c)); }
     const boom = $("boomerang").checked;
     await makeGif(boom ? frames.concat(frames.slice(1, -1).reverse()) : frames, boom ? 7 : 10);
   } finally {
