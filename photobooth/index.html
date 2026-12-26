@@ -94,45 +94,54 @@
   .pick { display:block; min-width:0; font:700 12px var(--mono); }
   .pick select { display:block; width:100%; margin-top:4px; }
   .editcard .pick { margin-top:16px; }
-  .mbar { display:none; }
+  .mbar, .dd, .ddlist { display:none; }
 
   /* phones: one column (filter, camera, result, frame, stickers), main buttons fixed at the bottom */
   @media (max-width:820px) {
-    .deskonly, #gifShare, .card::before, header { display:none; }
+    .deskonly, #gifShare, .card::before { display:none; }
     .sheet .card::before { display:block; }
     body { -webkit-tap-highlight-color:transparent; }
     button, a.btn, select { touch-action:manipulation; }
     .wrap { padding:calc(8px + env(safe-area-inset-top)) 10px calc(112px + env(safe-area-inset-bottom)); }
-    .layout { overflow-anchor:none; display:grid; grid-template-columns:minmax(0, 1fr) 54px; align-items:stretch; gap:8px; padding:8px; background:var(--card);
+    header { margin-bottom:8px; }
+    h1 { font-size:26px; }
+    .sub { display:none; }
+    .layout { overflow-anchor:none; display:flex; flex-direction:column; align-items:stretch; gap:10px; padding:10px; background:var(--card);
       border:2.5px solid var(--ink); border-radius:6px; box-shadow:3px 3px 0 var(--ink); }
     .layout > .card { display:contents; }
-    .layout > .card > * { grid-column:1 / -1; }
-    .layout .editcard > * { order:3; }
-    .layout .after { order:4; }
-    /* camera and result share the first screen: the small shots stand beside the result */
-    .layout .editcard > .preview { order:1; grid-column:1; }
-    .layout .shootcard > .thumbs { order:2; grid-column:2; grid-template-columns:1fr !important; align-content:center; gap:5px; margin:0; }
-    .thumb { font-size:14px; }
-    .cam { width:min(100%, calc(38vh * 4 / 3)); width:min(100%, calc(38dvh * 4 / 3)); margin:0 auto; }
-    .picks { gap:6px; margin:0; }
+    .layout .editcard > * { order:1; }
+    .layout .after { order:2; }
+    .picks { gap:8px; margin:0; }
     .captionrow { margin:0; }
-    .editcard .pick { display:flex; align-items:center; gap:8px; margin:0; }
-    .picks .pick { font-size:0; }   /* the choices speak for themselves */
-    .pick select { height:32px; margin:0; padding:0 4px; font-size:16px; border-width:1.5px; }
-    input[type=text] { min-height:40px; }
+    .editcard .pick { margin:0; }
+    select, input[type=text] { min-height:44px; }
+    /* the phone's own select menu covers the screen, so a small list replaces it */
+    .pick { position:relative; }
+    .pick select { display:none; }
+    .dd { display:flex; align-items:center; justify-content:space-between; gap:4px; width:100%; height:44px; margin-top:4px; padding:0 8px; font:17px var(--hand);
+      border:2px solid var(--ink); border-radius:4px; background:var(--card); color:var(--ink); white-space:nowrap; overflow:hidden; }
+    .dd::after { content:"▾"; font-size:13px; }
+    select:disabled + .dd { opacity:.45; }
+    .ddlist.open { display:block; position:absolute; z-index:4; top:calc(100% + 2px); right:0; left:0; max-height:166px; overflow-y:auto; overscroll-behavior:contain;
+      border:1.5px solid var(--ink); border-radius:4px; background:var(--card); box-shadow:3px 3px 0 var(--ink); }
+    .editcard .ddlist { left:auto; width:170px; }
+    .ddlist button { display:block; width:100%; height:32px; padding:0 8px; border:0; background:none; color:var(--ink); font:15px var(--hand);
+      text-align:left; white-space:nowrap; }
+    .ddlist button.on { background:var(--mustard); }
     label.opt { min-height:44px; }
     input[type=checkbox] { width:22px; height:22px; }
 
     .count { font-size:120px; }
+    .thumbs { gap:8px; margin:0; }
     .thumb.has .re { inset:auto 0 0 auto; padding:0 6px; font-size:0; opacity:1; }
-    .thumb.has .re::before { content:"↺"; font:700 13px/17px var(--mono); }
+    .thumb.has .re::before { content:"↺"; font:700 16px/22px var(--mono); }
     .after .row { justify-content:space-between; }
     .after .gifrow .btn { flex:1 1 140px; padding:10px 8px; font-size:17px; text-align:center; }
 
     /* result, frame and stickers fit on one screen together */
-    .preview { padding:6px; align-items:center; scroll-margin-top:8px; }
+    .preview { padding:10px; scroll-margin-top:8px; }
     .cam { scroll-margin-top:8px; }
-    .preview canvas { max-height:calc(62vh - 190px); max-height:calc(62dvh - 190px); min-height:170px;
+    .preview canvas { max-height:calc(100vh - 395px); max-height:calc(100dvh - 395px); min-height:210px;
       box-shadow:3px 3px 0 var(--ink); transform:none; }
     .stickersec { display:flex; flex-direction:column; }
     .stickersec h3 { display:none; }
@@ -333,6 +342,33 @@ function picker(id, items, key) {
   $(id).value = state[key];   // the browser may restore an older choice on reload
   $(id).onchange = () => { state[key] = $(id).value; applyPreviewFilter(); drawThumbs(); render(); };
 }
+
+// Phones: a small list under the button instead of the full-screen select menu. The <select> keeps the value.
+function closeLists() { document.querySelectorAll(".ddlist.open").forEach(l => l.classList.remove("open")); }
+function smallList(id) {
+  const select = $(id), button = document.createElement("button"), list = document.createElement("div");
+  button.type = "button"; button.className = "dd"; button.id = id + "Btn"; list.className = "ddlist"; list.id = id + "List";
+  const sync = () => { button.textContent = select.selectedOptions[0].text; };
+  button.onclick = () => {
+    const wasOpen = list.classList.contains("open");
+    closeLists();
+    if (wasOpen || select.disabled) return;
+    list.innerHTML = "";
+    for (const o of select.options) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = o.text; b.className = o.selected ? "on" : "";
+      b.onclick = () => { select.value = o.value; select.dispatchEvent(new Event("change")); closeLists(); };
+      list.appendChild(b);
+    }
+    list.classList.add("open");
+    list.scrollTop = select.selectedIndex * 32 - 64;
+    const below = list.getBoundingClientRect().bottom + 8 - $("mbar").getBoundingClientRect().top;
+    if (below > 0) scrollBy({ top: below, behavior: "smooth" });   // not hidden behind the bottom bar
+  };
+  select.addEventListener("change", sync); sync();
+  select.after(button, list);
+}
+document.addEventListener("pointerdown", e => { if (!e.target.closest(".pick")) closeLists(); });
 
 /* ---------- photo filters: Safari has no canvas ctx.filter, so there the same CSS filters are computed per pixel ---------- */
 const nativeFilter = (() => {
@@ -987,6 +1023,7 @@ $("stDel").onclick = removeSticker;
 picker("layoutSel", LAYOUTS, "layout");
 picker("themeSel", THEMES, "theme");
 picker("filterSel", FILTERS, "filter");
+["filterSel", "layoutSel", "secs", "themeSel"].forEach(smallList);
 applyPreviewFilter();
 drawThumbs();
 render();
