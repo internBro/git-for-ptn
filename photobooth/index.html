@@ -28,7 +28,8 @@
   .card.alt::before { background:rgba(143,174,139,.75); transform:rotate(2.5deg); }
 
   /* camera */
-  .cam { position:relative; aspect-ratio:4/3; border:2.5px solid var(--ink); border-radius:4px; overflow:hidden; background:#2b2522; }
+  .cam { position:relative; aspect-ratio:var(--ar, 4/3); border:2.5px solid var(--ink); border-radius:4px; overflow:hidden; background:#2b2522; }
+  body.tall .cam { width:min(100%, 72vh * 3 / 4); margin:0 auto; }
   .cam video { width:100%; height:100%; object-fit:cover; display:block; }
   .cam video.mirror { transform:scaleX(-1); }
   .count { position:absolute; inset:0; display:grid; place-items:center; font:700 150px var(--mono);
@@ -43,7 +44,7 @@
   .msg { position:absolute; inset:0; display:grid; place-items:center; padding:24px; text-align:center; color:var(--paper); }
 
   .thumbs { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-top:14px; }
-  .thumb { position:relative; aspect-ratio:4/3; border:2px dashed var(--ink); border-radius:3px; background:var(--paper);
+  .thumb { position:relative; aspect-ratio:var(--ar, 4/3); border:2px dashed var(--ink); border-radius:3px; background:var(--paper);
     display:grid; place-items:center; color:var(--muted); font:700 18px var(--mono); overflow:hidden; cursor:pointer; padding:0; }
   .thumb:nth-child(odd) { transform:rotate(-1.5deg); } .thumb:nth-child(even) { transform:rotate(1.2deg); }
   .thumb canvas { width:100%; height:100%; object-fit:cover; display:block; }
@@ -141,6 +142,7 @@
     /* result, frame and stickers fit on one screen together */
     .preview { padding:10px; scroll-margin-top:8px; }
     .cam { scroll-margin-top:8px; }
+    body.tall .cam { width:min(100%, (100vh - 250px) * 3 / 4); width:min(100%, (100dvh - 250px) * 3 / 4); }   /* the whole portrait view fits above the bar */
     .preview canvas { max-height:calc(100vh - 395px); max-height:calc(100dvh - 395px); min-height:210px;
       box-shadow:3px 3px 0 var(--ink); transform:none; }
     .stickersec { display:flex; flex-direction:column; }
@@ -278,16 +280,18 @@
 <script>
 const $ = id => document.getElementById(id);
 const video = $("video"), out = $("out");
-const shots = new Array(6).fill(null);   // canvases, 4:3, already mirrored if chosen; the layout uses the first n
+const shots = new Array(6).fill(null);   // whole camera pictures, already mirrored if chosen; the layout uses the first n, cropped to its shape
 const count = () => LAYOUTS[state.layout].n;
 const active = () => shots.slice(0, count());
 let facing = "user", stream = null, busy = false;
 
 /* ---------- options ---------- */
 const LAYOUTS = {
-  strip: { label: "Dọc 4 tấm", w: 600, cols: 1, n: 4 },
+  strip: { label: "Dải 4 tấm", w: 600, cols: 1, n: 4 },
   grid:  { label: "Lưới 2×2", w: 1000, cols: 2, n: 4 },
   grid6: { label: "6 tấm 2×3", w: 1000, cols: 2, n: 6 },
+  tall4: { label: "Cam dọc ×4", w: 1000, cols: 2, n: 4, tall: true },
+  tall6: { label: "Cam dọc ×6", w: 1000, cols: 2, n: 6, tall: true },
 };
 const THEMES = {
   //  fun = background pattern, colors = its colours, pins = shapes stuck on the photo corners, edge = outline of the words
@@ -336,7 +340,7 @@ const state = { layout: "strip", theme: "bow", filter: "soft" };
 function picker(id, items, key) {
   for (const [k, v] of Object.entries(items)) $(id).add(new Option(v.label, k, false, k === state[key]));
   $(id).value = state[key];   // the browser may restore an older choice on reload
-  $(id).onchange = () => { state[key] = $(id).value; applyPreviewFilter(); drawThumbs(); render(); };
+  $(id).onchange = () => { state[key] = $(id).value; updateShape(); applyPreviewFilter(); drawThumbs(); render(); };
 }
 
 // Phones: a small list under the button instead of the full-screen select menu. The <select> keeps the value.
@@ -494,24 +498,44 @@ function applyPreviewFilter() {
   video.style.filter = (css === "none" ? "" : css + " ") + LIGHT.css;
 }
 
-// The camera picture cropped to 4:3 (and mirrored if chosen), at most maxW wide.
-function grabFrame(maxW = 1280) {
+const ratio = () => LAYOUTS[state.layout].tall ? 3 / 4 : 4 / 3;
+// The camera view, small photos and GIF take the shape of the chosen layout.
+function updateShape() {
+  const tall = !!LAYOUTS[state.layout].tall;
+  document.body.classList.toggle("tall", tall);
+  document.body.style.setProperty("--ar", tall ? "3/4" : "4/3");
+  Object.assign(GIF, tall ? { w: 400, pw: 360, ph: 480 } : { w: 520, pw: 480, ph: 360 });
+  GIF.h = GIF.pad + GIF.ph + GIF.foot;
+  gifCanvas.width = GIF.w; gifCanvas.height = GIF.h;
+}
+// The camera picture cropped to shape a (width / height) and mirrored if chosen, at most maxW wide.
+function grabFrame(maxW, a) {
   const vw = video.videoWidth, vh = video.videoHeight;
-  const a = 4 / 3;
   let sw = vw, sh = vh;
   if (vw / vh > a) sw = vh * a; else sh = vw / a;
-  const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
   const scale = Math.min(1, maxW / sw);
   const c = document.createElement("canvas");
   c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
   const ctx = c.getContext("2d");
   if ($("mirror").checked) { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
-  ctx.drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  ctx.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, c.width, c.height);
   return c;
+}
+const cropCache = new WeakMap();   // whole picture -> its last crop, so later steps can cache on it too
+function cropped(src) {
+  if (!src) return src;
+  const a = ratio(), old = cropCache.get(src);
+  if (old && old.a === a) return old.canvas;
+  const sw = Math.min(src.width, src.height * a), sh = sw / a;
+  const canvas = document.createElement("canvas"); canvas.width = Math.round(sw); canvas.height = Math.round(sh);
+  canvas.getContext("2d").drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, 0, 0, canvas.width, canvas.height);
+  cropCache.set(src, { a, canvas });
+  return canvas;
 }
 function snap(i) {
   if (!video.videoWidth) return;
-  shots[i] = grabFrame();
+  const a = video.videoWidth / video.videoHeight;
+  shots[i] = grabFrame(a < 1 ? 1000 : 1600, a);   // kept whole, so the layout can still change shape later
   $("flash").classList.remove("on"); void $("flash").offsetWidth; $("flash").classList.add("on");
   drawThumbs(); render();
 }
@@ -558,8 +582,8 @@ function drawThumbs() {
     b.className = "thumb" + (s ? " has" : "");
     if (s) {
       const c = document.createElement("canvas");
-      c.width = 200; c.height = 150;
-      c.getContext("2d").drawImage(s, 0, 0, 200, 150);
+      c.width = 200; c.height = Math.round(200 / ratio());
+      c.getContext("2d").drawImage(cropped(s), 0, 0, c.width, c.height);
       b.appendChild(c);
       b.insertAdjacentHTML("beforeend", '<span class="re">↺ Chụp lại</span>');
       b.title = "Chụp lại tấm " + (i + 1);
@@ -836,7 +860,7 @@ function drawCaption(ctx, T, W, fy, k) {
 function render(forExport = false) {
   const L = LAYOUTS[state.layout], T = THEMES[state.theme], F = FILTERS[state.filter];
   const pad = 36, gap = 18, foot = 190;
-  const pw = (L.w - pad * 2 - gap * (L.cols - 1)) / L.cols, ph = pw * 3 / 4;
+  const pw = (L.w - pad * 2 - gap * (L.cols - 1)) / L.cols, ph = pw / ratio();
   const rows = count() / L.cols;
   const W = L.w, H = pad + rows * ph + (rows - 1) * gap + foot;
   out.width = W; out.height = H;
@@ -844,7 +868,7 @@ function render(forExport = false) {
 
   paintBackground(ctx, T, W, H);
   active().forEach((s, i) =>
-    drawSlot(ctx, T, F, s, pad + (i % L.cols) * (pw + gap), pad + Math.floor(i / L.cols) * (ph + gap), pw, ph, i));
+    drawSlot(ctx, T, F, cropped(s), pad + (i % L.cols) * (pw + gap), pad + Math.floor(i / L.cols) * (ph + gap), pw, ph, i));
   drawPins(ctx, T, active().map((_, i) => [pad + (i % L.cols) * (pw + gap), pad + Math.floor(i / L.cols) * (ph + gap), pw, ph]));
   drawCaption(ctx, T, W, H - foot, L.cols === 1 ? 1 : 1.15);
 
@@ -1019,7 +1043,7 @@ async function recordGif() {
     const clips = [], frames = [];
     for (let k = 0; k < 20; k++) {           // 2 s at 10 fps
       const t = performance.now();
-      clips.push(grabFrame(GIF.pw));
+      clips.push(grabFrame(GIF.pw, ratio()));
       await sleep(Math.max(0, 100 - (performance.now() - t)));
     }
     $("gifStatus").textContent = "Đang tạo GIF…";
@@ -1035,7 +1059,7 @@ async function gifFromShots() {
   const taken = active().filter(Boolean);
   if (taken.length < 2) { $("gifStatus").textContent = "Chụp ít nhất 2 tấm trước đã nha."; return; }
   busy = true; setBusy(true);
-  try { await makeGif(taken.map(gifCard), 60); } finally { busy = false; setBusy(false); }
+  try { await makeGif(taken.map(s => gifCard(cropped(s))), 60); } finally { busy = false; setBusy(false); }
 }
 
 async function makeGif(frames, delay) {
@@ -1195,6 +1219,7 @@ $("stSize").oninput = () => { if (sel >= 0) { stickers[sel].size = $("stSize").v
 $("stRot").oninput = () => { if (sel >= 0) { stickers[sel].rot = +$("stRot").value; render(); } };
 $("stDel").onclick = removeSticker;
 
+updateShape();
 picker("layoutSel", LAYOUTS, "layout");
 picker("themeSel", THEMES, "theme");
 picker("filterSel", FILTERS, "filter");
