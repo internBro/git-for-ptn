@@ -185,7 +185,7 @@
 <div class="wrap">
   <header>
     <h1>photobooth local</h1>
-    <p class="sub">4 hoặc 6 tấm · quay gif · ảnh chỉ nằm trên máy này ✌</p>
+    <p class="sub">4, 6 hoặc 9 tấm · quay gif · ảnh chỉ nằm trên máy này ✌</p>
   </header>
 
   <div class="layout">
@@ -280,7 +280,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const video = $("video"), out = $("out");
-const shots = new Array(6).fill(null);   // whole camera pictures, already mirrored if chosen; the layout uses the first n, cropped to its shape
+const shots = new Array(9).fill(null);   // whole camera pictures, already mirrored if chosen; the layout uses the first n, cropped to its shape
 const count = () => LAYOUTS[state.layout].n;
 const active = () => shots.slice(0, count());
 let facing = "user", stream = null, busy = false;
@@ -292,6 +292,7 @@ const LAYOUTS = {
   grid6: { label: "6 tấm 2×3", w: 1000, cols: 2, n: 6 },
   tall4: { label: "Cam dọc ×4", w: 1000, cols: 2, n: 4, tall: true },
   tall6: { label: "Cam dọc ×6", w: 1000, cols: 2, n: 6, tall: true },
+  tall9: { label: "Cam dọc 3×3", w: 1200, cols: 3, n: 9, tall: true },
 };
 const THEMES = {
   //  fun = background pattern, colors = its colours, pins = shapes stuck on the photo corners, edge = outline of the words
@@ -311,6 +312,8 @@ const THEMES = {
   grape:    { label: "Tím cá tính", fun: "polka", bg: "#7a4dff", colors: ["#9672ff"], pins: ["bolt", "spark"], text: "#d9ff43", sub: "#fff", edge: "#4a1fd0", border: "#fff" },
   berry:    { label: "Dâu tây", fun: "gingham", bg: "#fff", colors: ["rgba(255,84,120,.38)"], pins: ["berry", "heart"], text: "#ff3560", sub: "#ff3560", edge: "#fff", border: "#fff" },
   game:     { label: "Game thủ", fun: "pixels", bg: "#1b1546", colors: ["#ff4fa3", "#3ff0ff", "#ffe14d", "#7dff7a"], pins: ["pixel", "bolt"], text: "#3ff0ff", sub: "#ffe14d", edge: "#ff2f92", border: "#fff" },
+  //  concert: dark board, red tapes behind the photos, square photos, a torn-ticket line under the first row
+  concert:  { label: "Concert đỏ đen", fun: "tapes", bg: "#1d1d1f", colors: ["#e3202b"], pins: [], text: "#ff2d37", sub: "#e9e9e9", edge: "#1d1d1f", border: "#1d1d1f", square: true, perf: true, pad: 56, gap: 32, brand: "BTS" },
   melon:    { label: "Dưa hấu", fun: "polka", bg: "#8df0b4", colors: ["#c4fbd8"], pins: ["melon", "daisy"], text: "#ff4a6e", sub: "#ff4a6e", edge: "#fff", border: "#fff" },
 };
 const STICKERS = ["💕", "💖", "😘", "🥰", "😍", "🌸", "🌷", "🎀", "⭐", "✨", "👑", "🦋", "🐰", "🐻", "🐱", "🧸",
@@ -610,7 +613,23 @@ function star(ctx, x, y, r) {
 function funBack(ctx, T, W, H) {
   const r = rng(11), C = T.colors, u = W / 12;
   ctx.fillStyle = C[0];
-  if (T.fun === "stripes") for (let x = 0; x < W; x += u) ctx.fillRect(x, 0, u / 2, H);
+  if (T.fun === "tapes") {   // red tapes stuck across the board, the caption printed along them
+    const words = (T.brand || $("caption").value || "PHOTOBOOTH").toUpperCase() + "   ●   ";
+    const tape = (cx, cy, len, ang) => {
+      const th = u * .8;
+      ctx.save(); ctx.translate(cx * W, cy * H); ctx.rotate(ang);
+      ctx.fillStyle = C[0]; ctx.fillRect(-len * W / 2, -th / 2, len * W, th);
+      ctx.fillStyle = "#fff"; ctx.font = `italic 800 ${th * .62}px "Baloo 2", sans-serif`; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      const step = ctx.measureText(words).width;
+      for (let x = -len * W / 2 + th * .3; x < len * W / 2; x += step) ctx.fillText(words, x, th * .05);
+      ctx.restore();
+    };
+    tape(.3, .012, 1, .07); tape(.95, .045, .6, .2);      // along the top edge
+    tape(.1, .3, .55, .3); tape(1.02, .27, .3, .45);     // in the gap under the first row
+    tape(0, .52, .25, -.4); tape(1, .5, .25, .4);        // poking out at the sides
+    tape(0, .74, .22, .4); tape(1.01, .8, .3, -.3);
+  }
+  else if (T.fun === "stripes") for (let x = 0; x < W; x += u) ctx.fillRect(x, 0, u / 2, H);
   else if (T.fun === "checker") { for (let y = 0; y * u < H; y++) for (let x = y % 2; x < 12; x += 2) ctx.fillRect(x * u, y * u, u, u); }
   else if (T.fun === "polka") { for (let y = 0; y * u * .6 < H + u; y++) for (let x = 0; x <= 12; x++) { ctx.beginPath(); ctx.arc((x + (y % 2) / 2) * u, y * u * .6, u * .17, 0, 7); ctx.fill(); } }
   else if (T.fun === "gingham") for (let v = 0; v < H; v += u) { ctx.fillRect(0, v, W, u / 2); if (v < W) ctx.fillRect(v, 0, u / 2, H); }
@@ -791,6 +810,7 @@ function pin(ctx, kind, x, y, s, rot) {
 }
 // After all photos are drawn, so no photo covers a shape. Corners only, to keep faces clear.
 function drawPins(ctx, T, slots) {
+  if (!T.pins.length) return;
   const big = T.pinSize > .16, inX = big ? .32 : .2, inY = big ? .46 : .25;
   const grid = slots.length > 1 && slots[1][0] !== slots[0][0];
   slots.forEach(([x, y, pw, ph], i) => {
@@ -805,12 +825,14 @@ function paintBackground(ctx, T, W, H) {
   funBack(ctx, T, W, H);
 }
 function drawSlot(ctx, T, F, s, x, y, pw, ph, i) {
-  const b = pw / 60;
-  ctx.fillStyle = T.border; ctx.shadowColor = "rgba(0,0,0,.14)"; ctx.shadowBlur = 12 * PX;
-  ctx.beginPath(); ctx.roundRect(x - b, y - b, pw + b * 2, ph + b * 2, pw * .06); ctx.fill();
-  ctx.shadowBlur = 0;
+  const b = T.square ? 0 : pw / 60;
+  if (b) {
+    ctx.fillStyle = T.border; ctx.shadowColor = "rgba(0,0,0,.14)"; ctx.shadowBlur = 12 * PX;
+    ctx.beginPath(); ctx.roundRect(x - b, y - b, pw + b * 2, ph + b * 2, pw * .06); ctx.fill();
+    ctx.shadowBlur = 0;
+  }
   ctx.save();
-  ctx.beginPath(); ctx.roundRect(x, y, pw, ph, pw * .045); ctx.clip();
+  ctx.beginPath(); ctx.roundRect(x, y, pw, ph, T.square ? 0 : pw * .045); ctx.clip();
   if (s) {
     s = smoothSkin(s, pw * PX, ph * PX);
     const native = nativeFilter || F.css === "none", pic = native ? s : filtered(s, F.css, pw * PX, ph * PX);
@@ -854,7 +876,16 @@ function drawCaption(ctx, T, W, fy, k) {
   };
   const d = new Date(), j = Math.min(k, 1);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  write($("caption").value, fy + (date ? 84 : 100) * j, 66 * k, 800, T.text, 14 * k);
+  const cap = $("caption").value;
+  if (T.brand) {   // big brand word in the tapes' italic font, the caption and date small underneath
+    ctx.font = `italic 800 ${96 * k}px "Baloo 2", sans-serif`; ctx.fillStyle = T.text;
+    ctx.fillText(T.brand, W / 2, fy + 70 * j, W * .92);
+    ctx.font = `700 ${24 * j}px "Baloo 2", sans-serif`; ctx.fillStyle = T.sub;
+    const d2 = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+    ctx.fillText([cap.toUpperCase(), date ? d2 : ""].filter(Boolean).join("   "), W / 2, fy + 140 * j, W * .92);
+    return;
+  }
+  write(cap, fy + (date ? 84 : 100) * j, 66 * k, 800, T.text, 14 * k);
   if (date) write(`${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`, fy + 146 * j, 28 * j, 700, T.sub, 9 * j);
 }
 // The saved file is this many times the on-screen size (the preview stays small so editing stays fast).
@@ -862,7 +893,7 @@ const EXPORT_SCALE = 2.5;
 let PX = 1;
 function render(forExport = false) {
   const L = LAYOUTS[state.layout], T = THEMES[state.theme], F = FILTERS[state.filter];
-  const pad = 36, gap = 18, foot = 190;
+  const pad = T.pad || 36, gap = T.gap || 18, foot = 190;
   const pw = (L.w - pad * 2 - gap * (L.cols - 1)) / L.cols, ph = pw / ratio();
   const rows = count() / L.cols;
   const W = L.w, H = pad + rows * ph + (rows - 1) * gap + foot;
@@ -874,6 +905,11 @@ function render(forExport = false) {
   paintBackground(ctx, T, W, H);
   active().forEach((s, i) =>
     drawSlot(ctx, T, F, cropped(s), pad + (i % L.cols) * (pw + gap), pad + Math.floor(i / L.cols) * (ph + gap), pw, ph, i));
+  if (T.perf && rows > 1) {   // torn-ticket line under the first row
+    const y = pad + ph + gap / 2;
+    ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2; ctx.setLineDash([9, 7]);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.restore();
+  }
   drawPins(ctx, T, active().map((_, i) => [pad + (i % L.cols) * (pw + gap), pad + Math.floor(i / L.cols) * (ph + gap), pw, ph]));
   drawCaption(ctx, T, W, H - foot, L.cols === 1 ? 1 : 1.15);
 
