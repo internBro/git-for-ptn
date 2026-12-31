@@ -480,7 +480,7 @@ async function openCamera() {
   $("msg").textContent = "Đang mở camera… nhớ bấm “Cho phép” nha 📷";
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      video: { facingMode: facing, width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false });
     video.srcObject = stream;
     await video.play();
     $("msg").hidden = true;
@@ -535,7 +535,7 @@ function cropped(src) {
 function snap(i) {
   if (!video.videoWidth) return;
   const a = video.videoWidth / video.videoHeight;
-  shots[i] = grabFrame(a < 1 ? 1000 : 1600, a);   // kept whole, so the layout can still change shape later
+  shots[i] = grabFrame(4000, a);   // full camera resolution, kept whole so the layout can still change shape later
   $("flash").classList.remove("on"); void $("flash").offsetWidth; $("flash").classList.add("on");
   drawThumbs(); render();
 }
@@ -806,14 +806,14 @@ function paintBackground(ctx, T, W, H) {
 }
 function drawSlot(ctx, T, F, s, x, y, pw, ph, i) {
   const b = pw / 60;
-  ctx.fillStyle = T.border; ctx.shadowColor = "rgba(0,0,0,.14)"; ctx.shadowBlur = 12;
+  ctx.fillStyle = T.border; ctx.shadowColor = "rgba(0,0,0,.14)"; ctx.shadowBlur = 12 * PX;
   ctx.beginPath(); ctx.roundRect(x - b, y - b, pw + b * 2, ph + b * 2, pw * .06); ctx.fill();
   ctx.shadowBlur = 0;
   ctx.save();
   ctx.beginPath(); ctx.roundRect(x, y, pw, ph, pw * .045); ctx.clip();
   if (s) {
-    s = smoothSkin(s, pw, ph);
-    const native = nativeFilter || F.css === "none", pic = native ? s : filtered(s, F.css, pw, ph);
+    s = smoothSkin(s, pw * PX, ph * PX);
+    const native = nativeFilter || F.css === "none", pic = native ? s : filtered(s, F.css, pw * PX, ph * PX);
     if (native) ctx.filter = F.css;
     ctx.drawImage(pic, x, y, pw, ph);
     ctx.globalCompositeOperation = "screen"; ctx.globalAlpha = LIGHT.add;
@@ -857,14 +857,19 @@ function drawCaption(ctx, T, W, fy, k) {
   write($("caption").value, fy + (date ? 84 : 100) * j, 66 * k, 800, T.text, 14 * k);
   if (date) write(`${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`, fy + 146 * j, 28 * j, 700, T.sub, 9 * j);
 }
+// The saved file is this many times the on-screen size (the preview stays small so editing stays fast).
+const EXPORT_SCALE = 2.5;
+let PX = 1;
 function render(forExport = false) {
   const L = LAYOUTS[state.layout], T = THEMES[state.theme], F = FILTERS[state.filter];
   const pad = 36, gap = 18, foot = 190;
   const pw = (L.w - pad * 2 - gap * (L.cols - 1)) / L.cols, ph = pw / ratio();
   const rows = count() / L.cols;
   const W = L.w, H = pad + rows * ph + (rows - 1) * gap + foot;
-  out.width = W; out.height = H;
+  PX = forExport ? EXPORT_SCALE : 1;   // the saved picture is drawn PX times bigger, same layout
+  out.width = Math.round(W * PX); out.height = Math.round(H * PX);
   const ctx = out.getContext("2d");
+  ctx.setTransform(PX, 0, 0, PX, 0, 0);
 
   paintBackground(ctx, T, W, H);
   active().forEach((s, i) =>
